@@ -36,8 +36,224 @@
         <translation>Hidden here!</translation>
     </message>
     <message>
+        <source>Batch install (APK)</source>
+        <translation>Batch install (APK)</translation>
+    </message>
+    <message>
+        <source>Checked APKs are force-installed (adb install -r). If the overwrite is rejected because of a signature conflict (debug vs. release), the old app is uninstalled and the APK reinstalled automatically.</source>
+        <translation>Checked APKs are force-installed (adb install -r). If the overwrite is rejected because of a signature conflict (debug vs. release), the old app is uninstalled and the APK reinstalled automatically.</translation>
+    </message>
+    <message>
+        <source>Add APK...</source>
+        <translation>Add APK...</translation>
+    </message>
+    <message>
+        <source>Clear</source>
+        <translation>Clear</translation>
+    </message>
+    <message>
+        <source>Install (0)</source>
+        <translation>Install (0)</translation>
+    </message>
+    <message>
+        <source>Uninstall apps</source>
+        <translation>Uninstall apps</translation>
+    </message>
+    <message>
+        <source>User:</source>
+        <translation>User:</translation>
+    </message>
+    <message>
+        <source>Android user the apps are uninstalled from.</source>
+        <translation>Android user the apps are uninstalled from.</translation>
+    </message>
+    <message>
+        <source>Refresh</source>
+        <translation>Refresh</translation>
+    </message>
+    <message>
+        <source>Select all</source>
+        <translation>Select all</translation>
+    </message>
+    <message>
+        <source>Uninstall (0)</source>
+        <translation>Uninstall (0)</translation>
+    </message>
+    <message>
+        <source>Ready</source>
+        <translation>Ready</translation>
+    </message>
+    <message>
+        <source>Operation log</source>
+        <translation>Operation log</translation>
+    </message>
+    <message>
+        <source>Select APK files</source>
+        <translation>Select APK files</translation>
+    </message>
+    <message>
+        <source>Android packages (*.apk)</source>
+        <translation>Android packages (*.apk)</translation>
+    </message>
+    <message>
+        <source>Install (%1)</source>
+        <translation>Install (%1)</translation>
+    </message>
+    <message>
+        <source>Uninstall (%1)</source>
+        <translation>Uninstall (%1)</translation>
+    </message>
+    <message>
+        <source>No device selected</source>
+        <translation>No device selected</translation>
+    </message>
+    <message>
+        <source>Installing %1 APK(s)...</source>
+        <translation>Installing %1 APK(s)...</translation>
+    </message>
+    <message>
+        <source>Install finished: %1 succeeded, %2 failed</source>
+        <translation>Install finished: %1 succeeded, %2 failed</translation>
+    </message>
+    <message>
+        <source>installing...</source>
+        <translation>installing...</translation>
+    </message>
+    <message>
+        <source>failed: adb not found</source>
+        <translation>failed: adb not found</translation>
+    </message>
+    <message>
+        <source>installed</source>
+        <translation>installed</translation>
+    </message>
+    <message>
+        <source>Signature conflict: uninstalling %1 and installing again</source>
+        <translation>Signature conflict: uninstalling %1 and installing again</translation>
+    </message>
+    <message>
+        <source>signature conflict, reinstalling...</source>
+        <translation>signature conflict, reinstalling...</translation>
+    </message>
+    <message>
+        <source>retrying with -t -d...</source>
+        <translation>retrying with -t -d...</translation>
+    </message>
+    <message>
+        <source>retrying with -d...</source>
+        <translation>retrying with -d...</translation>
+    </message>
+    <message>
+        <source>retrying with -t...</source>
+        <translation>retrying with -t...</translation>
+    </message>
+    <message>
+        <source>failed: %1</source>
+        <translation>failed: %1</translation>
+    </message>
+    <message>
+        <source>Install failed: %1 - %2</source>
+        <translation>Install failed: %1 - %2</translation>
+    </message>
+    <message>
+        <source>reinstalling...</source>
+        <translation>reinstalling...</translation>
+    </message>
+    <message>
+        <source>Reinstalling %1</source>
+        <translation>Reinstalling %1</translation>
+    </message>
+    <message>
+        <source>Install failed: could not uninstall %1: %2</source>
+        <translation>Install failed: could not uninstall %1: %2</translation>
+    </message>
+    <message>
+        <source>failed: cannot run adb</source>
+        <translation>failed: cannot run adb</translation>
+    </message>
+    <message>
+        <source>adb not found</source>
+        <translation>adb not found</translation>
+    </message>
+    <message>
+        <source>Refreshing app list...</source>
+        <translation>Refreshing app list...</translation>
+    </message>
+    <message>
+        <source> (current)</source>
+        <translation> (current)</translation>
+    </message>
+    <message>
+        <source>Failed to list device apps</source>
+        <translation>Failed to list device apps</translation>
+    </message>
+    <message>
+        <source>Loaded %1 app(s) for user %2</source>
+        <translation>Loaded %1 app(s) for user %2</translation>
+    </message>
+    <message>
+        <source>Uninstalling %1 app(s)...</source>
+        <translation>Uninstalling %1 app(s)...</translation>
+    </message>
+    <message>
+        <source>Uninstall finished: %1 succeeded, %2 failed</source>
+        <translation>Uninstall finished: %1 succeeded, %2 failed</translation>
+    </message>
+    <message>
+        <source>uninstalling...</source>
+        <translation>uninstalling...</translation>
+    </message>
+    <message>
+        <source>uninstalled</source>
+        <translation>uninstalled</translation>
+    </message>
+    <message>
+        <source>  retry uninstall without --user: %1</source>
+        <translation>  retry uninstall without --user: %1</translation>
+    </message>
+    <message>
+        <source>Uninstall failed: %1 - %2</source>
+        <translation>Uninstall failed: %1 - %2</translation>
+    </message>
+    <message>
         <source>select path</source>
         <translation>select path</translation>
+    </message>
+    <message>
+        <source>Hit Refresh to list device apps</source>
+        <translation>Hit Refresh to list device apps</translation>
+    </message>
+    <message>
+        <source>adb server: checking</source>
+        <translation>adb server: checking</translation>
+    </message>
+    <message>
+        <source>adb server: running</source>
+        <translation>adb server: running</translation>
+    </message>
+    <message>
+        <source>adb server: hung</source>
+        <translation>adb server: hung</translation>
+    </message>
+    <message>
+        <source>adb server: not running</source>
+        <translation>adb server: not running</translation>
+    </message>
+    <message>
+        <source>server not responding</source>
+        <translation>server not responding</translation>
+    </message>
+    <message>
+        <source>cannot connect to daemon</source>
+        <translation>cannot connect to daemon</translation>
+    </message>
+    <message>
+        <source>No route to host</source>
+        <translation>No route to host</translation>
+    </message>
+    <message>
+        <source>wireless devices lost</source>
+        <translation>wireless devices lost</translation>
     </message>
     <message>
         <source>Clear History</source>
@@ -120,6 +336,10 @@
         <translation>Start app</translation>
     </message>
     <message>
+        <source>Disconnect this device</source>
+        <translation>Disconnect this device</translation>
+    </message>
+    <message>
         <source>invalid display ID</source>
         <translation>invalid display ID</translation>
     </message>
@@ -190,6 +410,10 @@
     <message>
         <source>Advanced Config</source>
         <translation>Advanced Config</translation>
+    </message>
+    <message>
+        <source>App Management</source>
+        <translation>App Management</translation>
     </message>
     <message>
         <source>Application configuration</source>
@@ -501,6 +725,14 @@
     <message>
         <source>Double click to connect:</source>
         <translation>Double click to connect:</translation>
+    </message>
+    <message>
+        <source>adb server: checking</source>
+        <translation>adb server: checking</translation>
+    </message>
+    <message>
+        <source>repair adb</source>
+        <translation>repair adb</translation>
     </message>
     <message>
         <source>Decode Mode:</source>

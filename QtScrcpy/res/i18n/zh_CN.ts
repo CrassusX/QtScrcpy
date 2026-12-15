@@ -36,8 +36,224 @@
         <translation>安卓录屏程序隐藏在这！</translation>
     </message>
     <message>
+        <source>Batch install (APK)</source>
+        <translation>批量安装（APK）</translation>
+    </message>
+    <message>
+        <source>Checked APKs are force-installed (adb install -r). If the overwrite is rejected because of a signature conflict (debug vs. release), the old app is uninstalled and the APK reinstalled automatically.</source>
+        <translation>勾选的 APK 使用 adb install -r 强制覆盖安装；若因签名不一致（debug 与正式版互相覆盖）被拒绝，会自动卸载旧版后重新安装。</translation>
+    </message>
+    <message>
+        <source>Add APK...</source>
+        <translation>添加 APK...</translation>
+    </message>
+    <message>
+        <source>Clear</source>
+        <translation>清空</translation>
+    </message>
+    <message>
+        <source>Install (0)</source>
+        <translation>安装 (0)</translation>
+    </message>
+    <message>
+        <source>Uninstall apps</source>
+        <translation>卸载应用</translation>
+    </message>
+    <message>
+        <source>User:</source>
+        <translation>用户：</translation>
+    </message>
+    <message>
+        <source>Android user the apps are uninstalled from.</source>
+        <translation>从该 Android 用户下卸载所选应用。</translation>
+    </message>
+    <message>
+        <source>Refresh</source>
+        <translation>刷新</translation>
+    </message>
+    <message>
+        <source>Select all</source>
+        <translation>全选</translation>
+    </message>
+    <message>
+        <source>Uninstall (0)</source>
+        <translation>卸载 (0)</translation>
+    </message>
+    <message>
+        <source>Ready</source>
+        <translation>就绪</translation>
+    </message>
+    <message>
+        <source>Operation log</source>
+        <translation>操作日志</translation>
+    </message>
+    <message>
+        <source>Select APK files</source>
+        <translation>选择 APK 文件</translation>
+    </message>
+    <message>
+        <source>Android packages (*.apk)</source>
+        <translation>Android 安装包 (*.apk)</translation>
+    </message>
+    <message>
+        <source>Install (%1)</source>
+        <translation>安装 (%1)</translation>
+    </message>
+    <message>
+        <source>Uninstall (%1)</source>
+        <translation>卸载 (%1)</translation>
+    </message>
+    <message>
+        <source>No device selected</source>
+        <translation>未选择设备</translation>
+    </message>
+    <message>
+        <source>Installing %1 APK(s)...</source>
+        <translation>正在安装 %1 个 APK...</translation>
+    </message>
+    <message>
+        <source>Install finished: %1 succeeded, %2 failed</source>
+        <translation>安装结束：成功 %1 个，失败 %2 个</translation>
+    </message>
+    <message>
+        <source>installing...</source>
+        <translation>安装中...</translation>
+    </message>
+    <message>
+        <source>failed: adb not found</source>
+        <translation>失败：未找到 adb</translation>
+    </message>
+    <message>
+        <source>installed</source>
+        <translation>已安装</translation>
+    </message>
+    <message>
+        <source>Signature conflict: uninstalling %1 and installing again</source>
+        <translation>签名不一致：卸载 %1 后重新安装</translation>
+    </message>
+    <message>
+        <source>signature conflict, reinstalling...</source>
+        <translation>签名不一致，重新安装中...</translation>
+    </message>
+    <message>
+        <source>retrying with -t -d...</source>
+        <translation>以 -t -d 重试...</translation>
+    </message>
+    <message>
+        <source>retrying with -d...</source>
+        <translation>以 -d 重试...</translation>
+    </message>
+    <message>
+        <source>retrying with -t...</source>
+        <translation>以 -t 重试...</translation>
+    </message>
+    <message>
+        <source>failed: %1</source>
+        <translation>失败：%1</translation>
+    </message>
+    <message>
+        <source>Install failed: %1 - %2</source>
+        <translation>安装失败：%1 - %2</translation>
+    </message>
+    <message>
+        <source>reinstalling...</source>
+        <translation>重新安装中...</translation>
+    </message>
+    <message>
+        <source>Reinstalling %1</source>
+        <translation>正在重新安装 %1</translation>
+    </message>
+    <message>
+        <source>Install failed: could not uninstall %1: %2</source>
+        <translation>安装失败：无法卸载 %1：%2</translation>
+    </message>
+    <message>
+        <source>failed: cannot run adb</source>
+        <translation>失败：无法执行 adb</translation>
+    </message>
+    <message>
+        <source>adb not found</source>
+        <translation>未找到 adb</translation>
+    </message>
+    <message>
+        <source>Refreshing app list...</source>
+        <translation>正在刷新应用列表...</translation>
+    </message>
+    <message>
+        <source> (current)</source>
+        <translation>（当前）</translation>
+    </message>
+    <message>
+        <source>Failed to list device apps</source>
+        <translation>获取设备应用列表失败</translation>
+    </message>
+    <message>
+        <source>Loaded %1 app(s) for user %2</source>
+        <translation>已加载用户 %2 的 %1 个应用</translation>
+    </message>
+    <message>
+        <source>Uninstalling %1 app(s)...</source>
+        <translation>正在卸载 %1 个应用...</translation>
+    </message>
+    <message>
+        <source>Uninstall finished: %1 succeeded, %2 failed</source>
+        <translation>卸载结束：成功 %1 个，失败 %2 个</translation>
+    </message>
+    <message>
+        <source>uninstalling...</source>
+        <translation>卸载中...</translation>
+    </message>
+    <message>
+        <source>uninstalled</source>
+        <translation>已卸载</translation>
+    </message>
+    <message>
+        <source>  retry uninstall without --user: %1</source>
+        <translation>  不带 --user 重试卸载：%1</translation>
+    </message>
+    <message>
+        <source>Uninstall failed: %1 - %2</source>
+        <translation>卸载失败：%1 - %2</translation>
+    </message>
+    <message>
         <source>select path</source>
         <translation>选择路径</translation>
+    </message>
+    <message>
+        <source>Hit Refresh to list device apps</source>
+        <translation>点击“刷新”获取设备应用列表</translation>
+    </message>
+    <message>
+        <source>adb server: checking</source>
+        <translation>adb 服务：检测中</translation>
+    </message>
+    <message>
+        <source>adb server: running</source>
+        <translation>adb 服务：运行中</translation>
+    </message>
+    <message>
+        <source>adb server: hung</source>
+        <translation>adb 服务：假死</translation>
+    </message>
+    <message>
+        <source>adb server: not running</source>
+        <translation>adb 服务：未启动</translation>
+    </message>
+    <message>
+        <source>server not responding</source>
+        <translation>服务无响应</translation>
+    </message>
+    <message>
+        <source>cannot connect to daemon</source>
+        <translation>无法连接 adb 守护进程</translation>
+    </message>
+    <message>
+        <source>No route to host</source>
+        <translation>无法访问主机</translation>
+    </message>
+    <message>
+        <source>wireless devices lost</source>
+        <translation>无线设备全部掉线</translation>
     </message>
     <message>
         <source>Clear History</source>
@@ -120,6 +336,10 @@
         <translation>启动应用</translation>
     </message>
     <message>
+        <source>Disconnect this device</source>
+        <translation>断开该设备连接</translation>
+    </message>
+    <message>
         <source>invalid display ID</source>
         <translation>显示屏 ID 无效</translation>
     </message>
@@ -190,6 +410,10 @@
     <message>
         <source>Advanced Config</source>
         <translation>高级配置</translation>
+    </message>
+    <message>
+        <source>App Management</source>
+        <translation>应用管理</translation>
     </message>
     <message>
         <source>Application configuration</source>
@@ -501,6 +725,14 @@
     <message>
         <source>Double click to connect:</source>
         <translation>双击连接：</translation>
+    </message>
+    <message>
+        <source>adb server: checking</source>
+        <translation>adb 服务：检测中</translation>
+    </message>
+    <message>
+        <source>repair adb</source>
+        <translation>修复 adb</translation>
     </message>
     <message>
         <source>Decode Mode:</source>

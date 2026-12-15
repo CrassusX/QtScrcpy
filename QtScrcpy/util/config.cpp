@@ -136,6 +136,11 @@
 #define PORT_HISTORY_DEF ""
 #define PORT_HISTORY_MAX 10
 
+// Device history (full adb serial, wireless ones are "ip:port")
+#define DEVICE_HISTORY_KEY "DeviceHistory"
+#define DEVICE_HISTORY_DEF ""
+#define DEVICE_HISTORY_MAX 20
+
 QString Config::s_configPath = "";
 
 Config::Config(QObject *parent) : QObject(parent)
@@ -556,5 +561,54 @@ QStringList Config::getPortHistory()
 void Config::clearPortHistory()
 {
     m_userData->remove(PORT_HISTORY_KEY);
+    m_userData->sync();
+}
+
+void Config::saveDeviceHistory(const QString &serial)
+{
+    if (serial.isEmpty()) {
+        return;
+    }
+
+    QStringList serialList = getDeviceHistory();
+
+    // 移除已存在的相同序列号（避免重复，并把它提升到最前面）
+    serialList.removeAll(serial);
+    serialList.prepend(serial);
+
+    while (serialList.size() > DEVICE_HISTORY_MAX) {
+        serialList.removeLast();
+    }
+
+    m_userData->setValue(DEVICE_HISTORY_KEY, serialList);
+    m_userData->sync();
+}
+
+QStringList Config::getDeviceHistory()
+{
+    QStringList serialList = m_userData->value(DEVICE_HISTORY_KEY, DEVICE_HISTORY_DEF).toStringList();
+    serialList.removeAll("");
+    serialList.removeDuplicates();
+    return serialList;
+}
+
+void Config::removeDeviceHistory(const QString &serial)
+{
+    QStringList serialList = getDeviceHistory();
+    if (!serialList.removeOne(serial)) {
+        return;
+    }
+
+    if (serialList.isEmpty()) {
+        m_userData->remove(DEVICE_HISTORY_KEY);
+    } else {
+        m_userData->setValue(DEVICE_HISTORY_KEY, serialList);
+    }
+    m_userData->sync();
+}
+
+void Config::clearDeviceHistory()
+{
+    m_userData->remove(DEVICE_HISTORY_KEY);
     m_userData->sync();
 }

@@ -1,5 +1,7 @@
-﻿#include <QDebug>
+#include <QDebug>
 #include <QAbstractItemView>
+#include <QApplication>
+#include <QDateTime>
 #include <QDesktopServices>
 #include <QCheckBox>
 #include <QDir>
@@ -13,7 +15,11 @@
 #include <QGuiApplication>
 #include <QKeyEvent>
 #include <QComboBox>
+#include <QCursor>
 #include <QLineEdit>
+#include <QMouseEvent>
+#include <QPainter>
+#include <QProcess>
 #include <QPushButton>
 #include <QRandomGenerator>
 #include <QRegularExpression>
@@ -26,10 +32,14 @@
 #include <QSpinBox>
 #include <QTabWidget>
 #include <QTime>
+#include <QToolTip>
 #include <QTimer>
 #include <QVBoxLayout>
 #include <QUrl>
+#include <QPlainTextEdit>
+#include <QProgressBar>
 
+#include "appcommands.h"
 #include "config.h"
 #include "dialog.h"
 #include "ui_dialog.h"
@@ -56,7 +66,121 @@ public:
         return hint;
     }
 };
+
+// 设备列表每行右侧“x”按钮的尺寸与边距，绘制和命中测试共用同一套几何
+const int kCloseButtonSize = 18;
+const int kCloseButtonMargin = 6;
+
+// 自动重连历史设备的冷却时间，避免对不可达地址每 5 秒重试一次
+const qint64 kReconnectCooldownMs = 30000;
+
+// 每一行右侧“x”按钮在行矩形内的位置
+QRect closeButtonRect(const QRect &itemRect)
+{
+    return QRect(itemRect.right() - kCloseButtonMargin - kCloseButtonSize + 1,
+                 itemRect.center().y() - kCloseButtonSize / 2,
+                 kCloseButtonSize,
+                 kCloseButtonSize);
+}
+
+// 无线设备序列号形如 "192.168.0.2:5555"，USB 设备则只有序列号，没有冒号端口
+// 解析出实际使用的 adb 可执行文件，与 AdbProcessImpl::getAdbPath() 保持同一优先级：
+// 环境变量 → config.ini 的 AdbPath → 程序目录下的 adb
+QString resolveAdbPath()
+{
+    QStringList potentialPaths;
+    potentialPaths << QString::fromLocal8Bit(qgetenv("QTSCRCPY_ADB_PATH"))
+                   << Config::getInstance().getAdbPath()
+#ifdef Q_OS_WIN32
+                   << QCoreApplication::applicationDirPath() + "/adb.exe";
+#else
+                   << QCoreApplication::applicationDirPath() + "/adb";
+#endif
+
+    for (const QString &path : potentialPaths) {
+        QFileInfo fileInfo(path);
+        if (!path.isEmpty() && fileInfo.isFile()) {
+            return path;
+        }
+    }
+    return QString();
+}
+
+bool isWirelessSerial(const QString &serial)
+{
+    const int sep = serial.indexOf(':');
+    if (sep <= 0 || sep != serial.lastIndexOf(':')) {
+        return false;
+    }
+
+    const QString port = serial.mid(sep + 1);
+    if (port.isEmpty() || port.size() > 5) {
+        return false;
+    }
+    for (const QChar c : port) {
+        if (!c.isDigit()) {
+            return false;
+        }
+    }
+
+    const QStringList parts = serial.left(sep).split('.');
+    if (parts.size() != 4) {
+        return false;
+    }
+    for (const QString &part : parts) {
+        bool ok = false;
+        const int value = part.toInt(&ok);
+        if (!ok || value < 0 || value > 255) {
+            return false;
+        }
+    }
+
+    return true;
+}
 } // namespace
+
+// 设备列表委托：按原有样式绘制行内容，并在右侧额外画一个“x”按钮。
+// 只负责绘制，点击与悬停状态由 Dialog 监听 viewport 事件处理，避免依赖
+// 不同 Qt 版本下 editorEvent 的分发差异。
+class DeviceCloseButtonDelegate : public QStyledItemDelegate
+{
+public:
+    explicit DeviceCloseButtonDelegate(QObject *parent = nullptr) : QStyledItemDelegate(parent) {}
+
+    void setHoverRow(int row)
+    {
+        m_hoverRow = row;
+    }
+
+    void paint(QPainter *painter, const QStyleOptionViewItem &option, const QModelIndex &index) const override
+    {
+        QStyleOptionViewItem opt = option;
+        initStyleOption(&opt, index);
+
+        // 右侧留出按钮区域，设备名过长时省略显示，避免压在按钮上
+        const int reserved = kCloseButtonSize + kCloseButtonMargin * 2;
+        opt.text = opt.fontMetrics.elidedText(opt.text, Qt::ElideRight, qMax(0, option.rect.width() - reserved));
+
+        QStyle *style = opt.widget ? opt.widget->style() : QApplication::style();
+        style->drawControl(QStyle::CE_ItemViewItem, &opt, painter, opt.widget);
+
+        const QRect btnRect = closeButtonRect(option.rect);
+        const bool hovered = index.row() == m_hoverRow;
+
+        painter->save();
+        painter->setRenderHint(QPainter::Antialiasing, true);
+        painter->setPen(QPen(QColor(hovered ? "#0078d4" : "#3f3f3f")));
+        painter->setBrush(QBrush(QColor(hovered ? "#0078d4" : "#2d2d2d")));
+        painter->drawRoundedRect(btnRect, 4, 4);
+        painter->setFont(opt.font);
+        painter->setPen(QColor(hovered ? "#ffffff" : "#b4b4b4"));
+        painter->drawText(btnRect, Qt::AlignCenter, QString(QChar(0x00D7)));
+        painter->restore();
+    }
+
+private:
+    int m_hoverRow = -1;
+};
 
 const QString &getKeyMapPath()
 {
@@ -124,7 +248,12 @@ Dialog::Dialog(QWidget *parent) : QWidget(parent), ui(new Ui::Widget)
     }
     on_updateDevice_clicked();
 
-    connect(&m_autoUpdatetimer, &QTimer::timeout, this, &Dialog::on_updateDevice_clicked);
+    connect(&m_autoUpdatetimer, &QTimer::timeout, this, [this]() {
+        on_updateDevice_clicked();
+        // 自动刷新时顺带补连历史设备（失败过的地址有冷却，不会每 5 秒骚扰一次）
+        autoConnectHistoryDevices(false);
+    });
+
     if (ui->autoUpdatecheckBox->isChecked()) {
         m_autoUpdatetimer.start(5000);
     }
@@ -145,6 +274,10 @@ Dialog::Dialog(QWidget *parent) : QWidget(parent), ui(new Ui::Widget)
             //log = m_adb.getErrorOut();
             if (args.contains("ifconfig") && args.contains("wlan0")) {
                 getIPbyIp();
+            } else if (args.contains("connect")) {
+                // adb connect 到不可达地址时以非零码退出
+                QString serial = args.isEmpty() ? QString() : args.last();
+                onReconnectResult(serial, false);
             }
             break;
         case qsc::AdbProcess::AER_ERROR_MISSING_BINARY:
@@ -153,13 +286,25 @@ Dialog::Dialog(QWidget *parent) : QWidget(parent), ui(new Ui::Widget)
         case qsc::AdbProcess::AER_SUCCESS_EXEC:
             //log = m_adb.getStdOut();
             if (args.contains("devices")) {
-                QStringList devices = m_adb.getDevicesSerialFromStdOut();
-                ui->serialBox->clear();
-                ui->connectedPhoneList->clear();
-                for (auto &item : devices) {
-                    ui->serialBox->addItem(item);
-                    ui->connectedPhoneList->addItem(Config::getInstance().getNickName(item) + "-" + item);
-                }
+                updateDeviceList(m_adb.getDevicesSerialFromStdOut());
+            } else if (args.contains("disconnect")) {
+                // "adb disconnect <serial>" 的序列号是最后一个参数
+                QString serial = args.isEmpty() ? QString() : args.last();
+                removeDeviceFromList(serial);
+                // 用户主动断开：从历史里永久移除，避免自动刷新/下次启动又重连回来
+                Config::getInstance().removeDeviceHistory(serial);
+                m_reconnectSuppressed.insert(serial);
+                m_reconnectQueue.removeAll(serial);
+                outLog("disconnected: " + serial, false);
+                // 断开后刷新一次，让列表与 adb 的真实状态对齐
+                QTimer::singleShot(300, this, &Dialog::on_updateDevice_clicked);
+            } else if (args.contains("connect")) {
+                // adb connect 即使失败也常返回 0，真正结果要看输出里的 "connected to"
+                QString serial = args.isEmpty() ? QString() : args.last();
+                const QString stdOut = m_adb.getStdOut();
+                const bool success = stdOut.contains("connected to", Qt::CaseInsensitive)
+                        && !stdOut.contains("failed", Qt::CaseInsensitive);
+                onReconnectResult(serial, success);
             } else if (args.contains("show") && args.contains("wlan0")) {
                 QString ip = m_adb.getDeviceIPFromStdOut();
                 if (ip.isEmpty()) {
@@ -209,6 +354,14 @@ Dialog::Dialog(QWidget *parent) : QWidget(parent), ui(new Ui::Widget)
 
     connect(&qsc::IDeviceManage::getInstance(), &qsc::IDeviceManage::deviceConnected, this, &Dialog::onDeviceConnected);
     connect(&qsc::IDeviceManage::getInstance(), &qsc::IDeviceManage::deviceDisconnected, this, &Dialog::onDeviceDisconnected);
+
+    // 启动时自动重连历史设备：延迟到窗口显示、首次 adb devices 返回之后再开始，
+    // 避免与构造过程中的刷新抢同一个 adb 进程。
+    connect(&m_reconnectTimer, &QTimer::timeout, this, &Dialog::startNextReconnect);
+    QTimer::singleShot(1000, this, [this]() { autoConnectHistoryDevices(); });
+
+    // adb server 健康检测 + 一键修复
+    initAdbHealthUi();
 }
 
 Dialog::~Dialog()
@@ -307,6 +460,7 @@ void Dialog::initUI()
     auto *startConfigPage = new QWidget(configTabs);
     auto *advancedDisplayPage = new QWidget(configTabs);
     auto *advancedConfigPage = new QWidget(configTabs);
+    auto *appManagePage = new QWidget(configTabs);
     auto *startConfigLayout = new QVBoxLayout(startConfigPage);
     auto *advancedDisplayLayout = new QVBoxLayout(advancedDisplayPage);
     startConfigLayout->setContentsMargins(0, 0, 0, 0);
@@ -328,9 +482,11 @@ void Dialog::initUI()
     advancedDisplayLayout->addWidget(m_advancedDisplayGroup);
     advancedDisplayLayout->addStretch();
     initAdvancedConfigUi(advancedConfigPage);
+    initAppManageUi(appManagePage);
     configTabs->addTab(startConfigPage, tr("Start Config"));
     configTabs->addTab(advancedDisplayPage, tr("Advanced Display"));
     configTabs->addTab(advancedConfigPage, tr("Advanced Config"));
+    configTabs->addTab(appManagePage, tr("App Management"));
     configTabs->setSizePolicy(QSizePolicy::Preferred, QSizePolicy::Expanding);
     ui->verticalLayout_6->addWidget(configTabs);
 
@@ -358,6 +514,10 @@ void Dialog::initUI()
     ui->verticalLayout_5->setStretch(3, 0);
     ui->verticalLayout_4->setStretch(2, 1);
     ui->verticalLayout_6->setStretch(0, 1);
+
+    // 设备列表每行右侧的“x”按钮：绘制交给委托，点击与悬停由 Dialog 监听 viewport 事件。
+    // 必须早于任何一次 updateDeviceList()，否则首次填充时列表用的是默认委托。
+    initDeviceListUi();
 }
 
 void Dialog::initAdvancedDisplayUi()
@@ -797,6 +957,316 @@ void Dialog::on_updateDevice_clicked()
     m_adb.execute("", QStringList() << "devices");
 }
 
+void Dialog::initDeviceListUi()
+{
+    m_deviceDelegate = new DeviceCloseButtonDelegate(ui->connectedPhoneList);
+    ui->connectedPhoneList->setItemDelegate(m_deviceDelegate);
+    ui->connectedPhoneList->viewport()->setMouseTracking(true);
+    ui->connectedPhoneList->viewport()->installEventFilter(this);
+}
+
+void Dialog::appendDeviceItem(const QString &serial)
+{
+    QListWidgetItem *item = new QListWidgetItem(Config::getInstance().getNickName(serial) + "-" + serial,
+                                               ui->connectedPhoneList);
+    // 完整序列号放在 tooltip 与 UserRole 上，显示文本可能被省略
+    item->setToolTip(serial);
+    item->setData(Qt::UserRole, serial);
+}
+
+void Dialog::updateDeviceList(const QStringList &devices)
+{
+    ui->serialBox->clear();
+    ui->connectedPhoneList->clear();
+    m_hoverCloseRow = -1;
+    if (m_deviceDelegate) {
+        m_deviceDelegate->setHoverRow(-1);
+    }
+
+    const QStringList history = Config::getInstance().getDeviceHistory();
+    for (const QString &serial : devices) {
+        ui->serialBox->addItem(serial);
+        appendDeviceItem(serial);
+
+        // 成功连上的设备都算历史记录，下次启动会自动重连。
+        // 已在历史里的不重复写盘（自动刷新每 5 秒一次，避免无谓的 sync）
+        // 被用户主动断开（抑制中）的不写回，否则它会在下一轮刷新里复活
+        if (!history.contains(serial) && !m_reconnectSuppressed.contains(serial)) {
+            Config::getInstance().saveDeviceHistory(serial);
+        }
+    }
+
+    // 自动重连期间每轮刷新都会重算列表，重连成功的地址从队列里剔除
+    for (int i = m_reconnectQueue.size() - 1; i >= 0; --i) {
+        if (devices.contains(m_reconnectQueue.at(i))) {
+            m_reconnectQueue.removeAt(i);
+        }
+    }
+}
+
+QString Dialog::deviceSerialFromItem(const QListWidgetItem *item) const
+{
+    if (!item) {
+        return QString();
+    }
+    const QString serial = item->data(Qt::UserRole).toString();
+    if (!serial.isEmpty()) {
+        return serial;
+    }
+    // 兜底：老数据没有 UserRole，从 "显示名-序列号" 里截出来
+    const QString text = item->text();
+    const int sep = text.lastIndexOf('-');
+    return sep >= 0 ? text.mid(sep + 1) : text;
+}
+
+int Dialog::deviceRowFromPos(const QPoint &pos, bool *overCloseButton) const
+{
+    if (overCloseButton) {
+        *overCloseButton = false;
+    }
+
+    QListWidgetItem *item = ui->connectedPhoneList->itemAt(pos);
+    if (!item) {
+        return -1;
+    }
+
+    const QRect itemRect = ui->connectedPhoneList->visualItemRect(item);
+    if (overCloseButton && closeButtonRect(itemRect).contains(pos)) {
+        *overCloseButton = true;
+    }
+    return ui->connectedPhoneList->row(item);
+}
+
+void Dialog::setHoverCloseRow(int row)
+{
+    if (m_hoverCloseRow == row) {
+        return;
+    }
+    m_hoverCloseRow = row;
+    if (m_deviceDelegate) {
+        m_deviceDelegate->setHoverRow(row);
+    }
+    ui->connectedPhoneList->viewport()->update();
+    ui->connectedPhoneList->viewport()->setCursor(row >= 0 ? Qt::PointingHandCursor : Qt::ArrowCursor);
+}
+
+void Dialog::removeDeviceFromList(const QString &serial)
+{
+    if (serial.isEmpty()) {
+        return;
+    }
+
+    for (int row = ui->connectedPhoneList->count() - 1; row >= 0; --row) {
+        QListWidgetItem *item = ui->connectedPhoneList->item(row);
+        if (deviceSerialFromItem(item) != serial) {
+            continue;
+        }
+        delete ui->connectedPhoneList->takeItem(row);
+        // serialBox 与列表逐行对应，必须一起删，否则双击连接会选错设备
+        if (row < ui->serialBox->count()) {
+            ui->serialBox->removeItem(row);
+        }
+    }
+    m_hoverCloseRow = -1;
+}
+
+void Dialog::disconnectDeviceBySerial(const QString &serial, int retry)
+{
+    if (serial.isEmpty()) {
+        return;
+    }
+
+    if (retry == 0) {
+        // 先停掉这个序列号上正在镜像的会话
+        qsc::IDeviceManage::getInstance().disconnectDevice(serial);
+        // 立刻从列表里移除，避免随后的自动刷新又把它加回来
+        removeDeviceFromList(serial);
+        // 从持久化历史里删除：否则自动刷新/下次启动会从历史重新连回来
+        Config::getInstance().removeDeviceHistory(serial);
+        // 本次运行不再自动重连它（用户是主动断开的），重启程序后恢复
+        m_reconnectSuppressed.insert(serial);
+        m_reconnectQueue.removeAll(serial);
+    }
+
+    if (m_adb.isRuning()) {
+        // adb 是单实例串行执行的，等当前命令结束后再断开；限制重试次数避免卡死
+        if (retry < 20) {
+            QTimer::singleShot(200, this, [this, serial, retry]() {
+                disconnectDeviceBySerial(serial, retry + 1);
+            });
+        } else {
+            outLog("disconnect " + serial + " skipped: adb is busy", false);
+        }
+        return;
+    }
+
+    outLog("disconnect " + serial + "...", false);
+    m_adb.execute("", QStringList() << "disconnect" << serial);
+}
+
+void Dialog::autoConnectHistoryDevices(bool verbose)
+{
+    // 上一轮 connect 还没结束时不再叠加
+    if (!m_reconnectSerial.isEmpty()) {
+        return;
+    }
+
+    const QStringList history = Config::getInstance().getDeviceHistory();
+    if (history.isEmpty()) {
+        return;
+    }
+
+    // 已经连上的不用再连
+    QStringList connected;
+    for (int i = 0; i < ui->serialBox->count(); ++i) {
+        connected << ui->serialBox->itemText(i);
+    }
+
+    m_reconnectQueue.clear();
+    const qint64 now = QDateTime::currentMSecsSinceEpoch();
+    for (const QString &serial : history) {
+        if (connected.contains(serial) || !isWirelessSerial(serial)) {
+            // USB 设备序列号无法直接重连，只自动重连无线地址
+            continue;
+        }
+        if (m_reconnectSuppressed.contains(serial)) {
+            // 用户本次运行里主动断开过，尊重这个选择
+            continue;
+        }
+        if (m_reconnectQueue.contains(serial)) {
+            continue;
+        }
+        // 冷却期内（刚连失败过）跳过，避免自动刷新时反复重试同一地址
+        const auto failed = m_reconnectFailedAt.constFind(serial);
+        if (failed != m_reconnectFailedAt.constEnd() && now - failed.value() < kReconnectCooldownMs) {
+            continue;
+        }
+        m_reconnectQueue << serial;
+    }
+
+    if (m_reconnectQueue.isEmpty()) {
+        return;
+    }
+
+    if (verbose) {
+        outLog(QString("reconnect %1 history device(s)...").arg(m_reconnectQueue.size()), false);
+    }
+    // 串行执行，复用同一个 adb 进程，避免多条 connect 互相打断
+    m_reconnectTimer.start(0);
+}
+
+void Dialog::startNextReconnect()
+{
+    m_reconnectTimer.stop();
+
+    if (m_reconnectQueue.isEmpty()) {
+        return;
+    }
+
+    const QString serial = m_reconnectQueue.takeFirst();
+
+    if (m_adb.isRuning()) {
+        // adb 被别的命令占用，稍后再试
+        m_reconnectQueue.prepend(serial);
+        m_reconnectTimer.start(300);
+        return;
+    }
+
+    m_reconnectSerial = serial;
+    outLog("reconnect " + serial + "...", false);
+    m_adb.execute("", QStringList() << "connect" << serial);
+
+    // 看门狗：若 adb 的结果回调没有回来（例如进程起不来），别把重连永久卡住
+    QTimer::singleShot(8000, this, [this, serial]() {
+        if (serial != m_reconnectSerial) {
+            return;
+        }
+        m_reconnectSerial.clear();
+        m_reconnectFailedAt.insert(serial, QDateTime::currentMSecsSinceEpoch());
+        if (!m_reconnectQueue.isEmpty()) {
+            m_reconnectTimer.start(100);
+        }
+    });
+}
+
+void Dialog::onReconnectResult(const QString &serial, bool success)
+{
+    if (serial != m_reconnectSerial) {
+        return;
+    }
+    m_reconnectSerial.clear();
+
+    if (success) {
+        m_reconnectFailedAt.remove(serial);
+        outLog("connected: " + serial, false);
+    } else {
+        m_reconnectFailedAt.insert(serial, QDateTime::currentMSecsSinceEpoch());
+        outLog("connect failed: " + serial, false);
+    }
+
+    if (!m_reconnectQueue.isEmpty()) {
+        m_reconnectTimer.start(success ? 300 : 100);
+    } else {
+        // 整轮结束，刷新一次列表把新连上的设备显示出来
+        QTimer::singleShot(300, this, &Dialog::on_updateDevice_clicked);
+    }
+}
+
+bool Dialog::eventFilter(QObject *watched, QEvent *event)
+{
+    if (watched != ui->connectedPhoneList->viewport()) {
+        return QWidget::eventFilter(watched, event);
+    }
+
+    switch (event->type()) {
+    case QEvent::MouseMove: {
+        QMouseEvent *mouseEvent = static_cast<QMouseEvent *>(event);
+        bool overClose = false;
+        const int row = deviceRowFromPos(mouseEvent->pos(), &overClose);
+        const int hoverRow = overClose ? row : -1;
+        if (hoverRow != m_hoverCloseRow) {
+            // 只在刚进入/离开按钮时更新提示，避免每次移动都重复弹窗
+            if (hoverRow >= 0) {
+                QToolTip::showText(QCursor::pos(), tr("Disconnect this device"),
+                                   ui->connectedPhoneList);
+            } else {
+                QToolTip::hideText();
+            }
+        }
+        setHoverCloseRow(hoverRow);
+        break;
+    }
+    case QEvent::Leave:
+        setHoverCloseRow(-1);
+        QToolTip::hideText();
+        m_ignoreNextDoubleClick = false;
+        break;
+    case QEvent::MouseButtonPress: {
+        QMouseEvent *mouseEvent = static_cast<QMouseEvent *>(event);
+        if (mouseEvent->button() != Qt::LeftButton) {
+            break;
+        }
+        bool overClose = false;
+        const int row = deviceRowFromPos(mouseEvent->pos(), &overClose);
+        if (overClose) {
+            // 点的是“x”：吞掉这次点击，避免同时触发选中/双击连接
+            m_ignoreNextDoubleClick = true;
+            QListWidgetItem *item = ui->connectedPhoneList->item(row);
+            if (item) {
+                disconnectDeviceBySerial(deviceSerialFromItem(item));
+            }
+            return true;
+        }
+        m_ignoreNextDoubleClick = false;
+        break;
+    }
+    default:
+        break;
+    }
+
+    return QWidget::eventFilter(watched, event);
+}
+
 void Dialog::updateVideoSourceUi()
 {
     const bool camera = ui->videoSourceBox->currentIndex() == qsc::VIDEO_SOURCE_CAMERA;
@@ -828,6 +1298,8 @@ void Dialog::on_startServerBtn_clicked()
     quint16 videoSize = ui->maxSizeBox->currentText().trimmed().toUShort();
     qsc::DeviceParams params;
     params.serial = ui->serialBox->currentText().trimmed();
+    // 用户主动连接这台设备，解除之前的自动重连抑制
+    m_reconnectSuppressed.remove(params.serial);
     params.maxSize = videoSize;
     params.bitRate = getBitRate();
     // on devices with Android >= 10, the capture frame rate can be limited
@@ -1121,6 +1593,887 @@ void Dialog::refreshApps()
     pushAdb->push(serial, getServerPath(), Config::getInstance().getServerPath());
 }
 
+// ---------------------------------------------------------------------------
+// App management page: batch install APK files / batch uninstall device apps.
+// adb commands run one at a time (the shared adb server serialises anyway);
+// every step updates the progress bar, the per-item status and the log.
+// ---------------------------------------------------------------------------
+
+namespace {
+
+const char *kStatusIdle = "#b4b4b4";
+const char *kStatusRunning = "#e0a030";
+const char *kStatusOk = "#4ec9b0";
+const char *kStatusFail = "#e05252";
+
+void makeCheckableItem(QListWidgetItem *item)
+{
+    item->setFlags(item->flags() | Qt::ItemIsUserCheckable | Qt::ItemIsEnabled);
+    item->setCheckState(Qt::Checked);
+}
+
+// 把一段 adb 输出压成一行，放到日志/状态里用
+QString compactOutput(const QString &output, int maxLength = 160)
+{
+    QString text = output.simplified();
+    if (text.size() > maxLength) {
+        text = text.left(maxLength) + "...";
+    }
+    return text;
+}
+
+} // namespace
+
+void Dialog::initAppManageUi(QWidget *parent)
+{
+    auto *layout = new QVBoxLayout(parent);
+    layout->setContentsMargins(0, 0, 0, 0);
+
+    // --- 待安装 APK 列表 ---
+    auto *installGroup = new QGroupBox(tr("Batch install (APK)"), parent);
+    auto *installLayout = new QVBoxLayout(installGroup);
+    auto *installHint = new QLabel(tr("Checked APKs are force-installed (adb install -r). If the overwrite is rejected "
+                                      "because of a signature conflict (debug vs. release), the old app is uninstalled "
+                                      "and the APK reinstalled automatically."), installGroup);
+    installHint->setWordWrap(true);
+    installLayout->addWidget(installHint);
+
+    m_apkList = new QListWidget(installGroup);
+    m_apkList->setSelectionMode(QAbstractItemView::NoSelection);
+    m_apkList->setAlternatingRowColors(true);
+    installLayout->addWidget(m_apkList, 1);
+
+    auto *installBtns = new QHBoxLayout();
+    m_addApkBtn = new QPushButton(tr("Add APK..."), installGroup);
+    m_clearApkBtn = new QPushButton(tr("Clear"), installGroup);
+    m_installApkBtn = new QPushButton(tr("Install (0)"), installGroup);
+    installBtns->addWidget(m_addApkBtn);
+    installBtns->addWidget(m_clearApkBtn);
+    installBtns->addStretch();
+    installBtns->addWidget(m_installApkBtn);
+    installLayout->addLayout(installBtns);
+    layout->addWidget(installGroup, 1);
+
+    // --- 设备已安装应用列表 ---
+    auto *deviceGroup = new QGroupBox(tr("Uninstall apps"), parent);
+    auto *deviceLayout = new QVBoxLayout(deviceGroup);
+    auto *deviceTop = new QHBoxLayout();
+    deviceTop->addWidget(new QLabel(tr("User:"), deviceGroup));
+    m_appTargetUserBox = new QComboBox(deviceGroup);
+    m_appTargetUserBox->setToolTip(tr("Android user the apps are uninstalled from."));
+    deviceTop->addWidget(m_appTargetUserBox, 1);
+    m_refreshDeviceAppsBtn = new QPushButton(tr("Refresh"), deviceGroup);
+    deviceTop->addWidget(m_refreshDeviceAppsBtn);
+    deviceLayout->addLayout(deviceTop);
+
+    m_deviceAppList = new QListWidget(deviceGroup);
+    m_deviceAppList->setAlternatingRowColors(true);
+    deviceLayout->addWidget(m_deviceAppList, 1);
+
+    auto *deviceBtns = new QHBoxLayout();
+    m_selectAllAppsBtn = new QPushButton(tr("Select all"), deviceGroup);
+    m_uninstallAppsBtn = new QPushButton(tr("Uninstall (0)"), deviceGroup);
+    deviceBtns->addWidget(m_selectAllAppsBtn);
+    deviceBtns->addStretch();
+    deviceBtns->addWidget(m_uninstallAppsBtn);
+    deviceLayout->addLayout(deviceBtns);
+    layout->addWidget(deviceGroup, 1);
+
+    // --- 进度 / 状态 / 日志 ---
+    m_appManageProgress = new QProgressBar(parent);
+    m_appManageProgress->setRange(0, 100);
+    m_appManageProgress->setValue(0);
+    m_appManageProgress->setFormat("%v / %m");
+    layout->addWidget(m_appManageProgress);
+
+    m_appManageStatus = new QLabel(tr("Ready"), parent);
+    m_appManageStatus->setWordWrap(true);
+    layout->addWidget(m_appManageStatus);
+
+    m_appManageLog = new QPlainTextEdit(parent);
+    m_appManageLog->setReadOnly(true);
+    m_appManageLog->setMaximumHeight(80);
+    m_appManageLog->setPlaceholderText(tr("Operation log"));
+    layout->addWidget(m_appManageLog);
+
+    connect(m_addApkBtn, &QPushButton::clicked, this, [this]() {
+        const QStringList files = QFileDialog::getOpenFileNames(this, tr("Select APK files"), QString(),
+                                                                tr("Android packages (*.apk)"));
+        if (!files.isEmpty()) {
+            loadApksIntoList(files);
+        }
+    });
+    connect(m_clearApkBtn, &QPushButton::clicked, this, [this]() {
+        if (m_appManageBusy) {
+            return;
+        }
+        m_apkList->clear();
+        m_appManageProgress->setRange(0, 100);
+        m_appManageProgress->setValue(0);
+        m_appManageStatus->setText(tr("Ready"));
+        setAppManageBusy(false);
+    });
+    connect(m_installApkBtn, &QPushButton::clicked, this, &Dialog::startBatchInstall);
+    connect(m_refreshDeviceAppsBtn, &QPushButton::clicked, this, &Dialog::refreshDeviceApps);
+    connect(m_selectAllAppsBtn, &QPushButton::clicked, this, [this]() {
+        if (m_appManageBusy || m_deviceAppList->count() == 0) {
+            return;
+        }
+        bool allChecked = true;
+        for (int i = 0; i < m_deviceAppList->count(); ++i) {
+            if (m_deviceAppList->item(i)->checkState() != Qt::Checked) {
+                allChecked = false;
+                break;
+            }
+        }
+        const Qt::CheckState state = allChecked ? Qt::Unchecked : Qt::Checked;
+        m_deviceAppList->blockSignals(true);
+        for (int i = 0; i < m_deviceAppList->count(); ++i) {
+            m_deviceAppList->item(i)->setCheckState(state);
+        }
+        m_deviceAppList->blockSignals(false);
+        setAppManageBusy(false);
+    });
+    connect(m_uninstallAppsBtn, &QPushButton::clicked, this, &Dialog::startBatchUninstall);
+    connect(m_appTargetUserBox, QOverload<int>::of(&QComboBox::currentIndexChanged), this, [this](int) {
+        // 切换用户后重新拉取该用户下的应用列表（构造/刷新填充时 blockSignals 过，不会误触发）
+        if (m_appManageBusy || m_refreshingDeviceApps || m_appManageSerial.isEmpty()
+            || m_appManageSerial != ui->serialBox->currentText().trimmed() || m_userBoxUpdating) {
+            return;
+        }
+        loadDeviceAppsForUser();
+    });
+    connect(m_apkList, &QListWidget::itemChanged, this, [this]() {
+        if (!m_appManageBusy) {
+            setAppManageBusy(false);
+        }
+    });
+    connect(m_deviceAppList, &QListWidget::itemChanged, this, [this]() {
+        if (!m_appManageBusy) {
+            setAppManageBusy(false);
+        }
+    });
+
+    setAppManageBusy(false);
+}
+
+void Dialog::setAppManageBusy(bool busy)
+{
+    m_appManageBusy = busy;
+    if (!m_apkList || !m_deviceAppList) {
+        return;
+    }
+
+    int apkChecked = 0;
+    for (int i = 0; i < m_apkList->count(); ++i) {
+        if (m_apkList->item(i)->checkState() == Qt::Checked) {
+            ++apkChecked;
+        }
+    }
+    int appChecked = 0;
+    for (int i = 0; i < m_deviceAppList->count(); ++i) {
+        if (m_deviceAppList->item(i)->checkState() == Qt::Checked) {
+            ++appChecked;
+        }
+    }
+
+    if (m_addApkBtn) m_addApkBtn->setEnabled(!busy);
+    if (m_clearApkBtn) m_clearApkBtn->setEnabled(!busy);
+    if (m_refreshDeviceAppsBtn) m_refreshDeviceAppsBtn->setEnabled(!busy && !m_refreshingDeviceApps);
+    if (m_selectAllAppsBtn) m_selectAllAppsBtn->setEnabled(!busy);
+    if (m_appTargetUserBox) m_appTargetUserBox->setEnabled(!busy);
+    m_apkList->setEnabled(!busy);
+    m_deviceAppList->setEnabled(!busy);
+    if (m_installApkBtn) {
+        m_installApkBtn->setText(tr("Install (%1)").arg(apkChecked));
+        m_installApkBtn->setEnabled(!busy && apkChecked > 0);
+    }
+    if (m_uninstallAppsBtn) {
+        m_uninstallAppsBtn->setText(tr("Uninstall (%1)").arg(appChecked));
+        m_uninstallAppsBtn->setEnabled(!busy && appChecked > 0);
+    }
+}
+
+void Dialog::loadApksIntoList(const QStringList &files)
+{
+    for (const QString &file : files) {
+        const QFileInfo info(file);
+        if (!info.isFile() || info.suffix().compare("apk", Qt::CaseInsensitive) != 0) {
+            continue;
+        }
+        const QString absolute = info.absoluteFilePath();
+        bool exists = false;
+        for (int i = 0; i < m_apkList->count(); ++i) {
+            if (m_apkList->item(i)->data(Qt::UserRole).toString() == absolute) {
+                exists = true;
+                break;
+            }
+        }
+        if (exists) {
+            continue;
+        }
+        m_apkList->blockSignals(true);
+        auto *item = new QListWidgetItem(info.fileName());
+        item->setData(Qt::UserRole, absolute);
+        makeCheckableItem(item);
+        item->setToolTip(absolute);
+        item->setForeground(QBrush(QColor(kStatusIdle)));
+        m_apkList->addItem(item);
+        m_apkList->blockSignals(false);
+    }
+    setAppManageBusy(false);
+}
+
+void Dialog::setApkItemStatus(const QString &file, const QString &text, const QString &color)
+{
+    for (int i = 0; i < m_apkList->count(); ++i) {
+        QListWidgetItem *item = m_apkList->item(i);
+        if (item->data(Qt::UserRole).toString() != file) {
+            continue;
+        }
+        m_apkList->blockSignals(true);
+        item->setText(QString("%1  [%2]").arg(QFileInfo(file).fileName(), text));
+        item->setForeground(QBrush(QColor(color)));
+        m_apkList->blockSignals(false);
+        return;
+    }
+}
+
+void Dialog::logAppManage(const QString &text)
+{
+    if (m_appManageLog) {
+        m_appManageLog->appendPlainText(text);
+    }
+}
+
+void Dialog::setPkgItemStatus(const QString &pkg, const QString &text, const QString &color)
+{
+    for (int i = 0; i < m_deviceAppList->count(); ++i) {
+        QListWidgetItem *item = m_deviceAppList->item(i);
+        if (item->data(Qt::UserRole).toString() != pkg) {
+            continue;
+        }
+        m_deviceAppList->blockSignals(true);
+        item->setText(QString("%1  [%2]").arg(pkg, text));
+        item->setForeground(QBrush(QColor(color)));
+        m_deviceAppList->blockSignals(false);
+        return;
+    }
+}
+
+// 读取一个 APK 的包名：优先用系统自带的 aapt（PATH 或 Android SDK），
+// 找不到 aapt 时退回 `adb install` 失败输出里带出的包名。
+// 返回空串表示暂时无法获知。
+QString Dialog::apkPackageName(const QString &apkFile) const
+{
+    const QString aapt = findAaptPath();
+    if (!aapt.isEmpty()) {
+        QProcess process;
+        process.setProcessChannelMode(QProcess::MergedChannels);
+        process.start(aapt, QStringList() << "dump" << "badging" << apkFile);
+        if (process.waitForFinished(15000)) {
+            const QString out = QString::fromLocal8Bit(process.readAll());
+            const QRegularExpression re("package:\\s*name='([^']+)'");
+            const QRegularExpressionMatch m = re.match(out);
+            if (m.hasMatch()) {
+                return m.captured(1);
+            }
+        }
+    }
+    return QString();
+}
+
+QString Dialog::findAaptPath() const
+{
+    // 候选：环境变量、PATH 上的 aapt / aapt2、Android SDK 各 build-tools 版本
+    const QString env = QString::fromLocal8Bit(qgetenv("QTSCRCPY_AAPT_PATH"));
+    if (!env.isEmpty() && QFileInfo(env).isFile()) {
+        return env;
+    }
+    const QStringList names = QStringList() << "aapt" << "aapt2";
+    const QString pathEnv = QString::fromLocal8Bit(qgetenv("PATH"));
+    for (const QString &dir : pathEnv.split(QDir::listSeparator(), Qt::SkipEmptyParts)) {
+        for (const QString &name : names) {
+            const QString candidate = dir + "/" + name;
+            if (QFileInfo(candidate).isFile()) {
+                return candidate;
+            }
+        }
+    }
+
+    QStringList sdkRoots;
+    const QString sdkRoot = QString::fromLocal8Bit(qgetenv("ANDROID_HOME"));
+    const QString sdkRoot2 = QString::fromLocal8Bit(qgetenv("ANDROID_SDK_ROOT"));
+    if (!sdkRoot.isEmpty()) sdkRoots << sdkRoot;
+    if (!sdkRoot2.isEmpty()) sdkRoots << sdkRoot2;
+    const QString home = QDir::homePath();
+    sdkRoots << home + "/Library/Android/sdk" << home + "/Android/Sdk" << home + "/AppData/Local/Android/Sdk"
+             << home + "/android-sdk";
+    for (const QString &root : sdkRoots) {
+        const QDir buildTools(root + "/build-tools");
+        if (!buildTools.exists()) {
+            continue;
+        }
+        const QStringList versions = buildTools.entryList(QDir::Dirs | QDir::NoDotAndDotDot, QDir::Name | QDir::Reversed);
+        for (const QString &version : versions) {
+            const QString candidate = buildTools.filePath(version + "/aapt");
+#ifdef Q_OS_WIN32
+            const QString candidateExe = candidate + ".exe";
+            if (QFileInfo(candidateExe).isFile()) return candidateExe;
+#endif
+            if (QFileInfo(candidate).isFile()) return candidate;
+        }
+    }
+    return QString();
+}
+
+void Dialog::startBatchInstall()
+{
+    if (m_appManageBusy || m_refreshingDeviceApps) {
+        return;
+    }
+    const QString serial = ui->serialBox->currentText().trimmed();
+    if (serial.isEmpty()) {
+        m_appManageStatus->setText(tr("No device selected"));
+        return;
+    }
+
+    m_installQueue.clear();
+    for (int i = 0; i < m_apkList->count(); ++i) {
+        QListWidgetItem *item = m_apkList->item(i);
+        if (item->checkState() == Qt::Checked) {
+            m_installQueue.append(item->data(Qt::UserRole).toString());
+        }
+    }
+    if (m_installQueue.isEmpty()) {
+        return;
+    }
+
+    m_appManageSerial = serial;
+    m_installDone = 0;
+    m_installOk = 0;
+    m_installFail = 0;
+    m_appManageProgress->setRange(0, m_installQueue.size());
+    m_appManageProgress->setValue(0);
+    m_appManageLog->clear();
+    setAppManageBusy(true);
+    m_appManageStatus->setText(tr("Installing %1 APK(s)...").arg(m_installQueue.size()));
+    runNextInstall();
+}
+
+void Dialog::runNextInstall()
+{
+    if (m_installQueue.isEmpty()) {
+        m_appManageStatus->setText(tr("Install finished: %1 succeeded, %2 failed").arg(m_installOk).arg(m_installFail));
+        m_appManageProgress->setValue(m_appManageProgress->maximum());
+        setAppManageBusy(false);
+        return;
+    }
+
+    const QString apk = m_installQueue.takeFirst();
+    // 包名用于签名冲突时“卸载再装”：能提前拿到就拿到
+    const QString pkg = apkPackageName(apk);
+    setApkItemStatus(apk, tr("installing..."), kStatusRunning);
+    logAppManage(QString("adb -s %1 install -r %2").arg(m_appManageSerial, QFileInfo(apk).fileName()));
+    runInstallStage(apk, pkg, AppCommands::InstallStageReplace);
+}
+
+void Dialog::runInstallStage(const QString &apkFile, const QString &pkg, int stage)
+{
+    const QString adb = resolveAdbPath();
+    if (adb.isEmpty()) {
+        ++m_installDone;
+        ++m_installFail;
+        setApkItemStatus(apkFile, tr("failed: adb not found"), kStatusFail);
+        m_appManageProgress->setValue(m_installDone);
+        runNextInstall();
+        return;
+    }
+
+    auto *process = new QProcess(this);
+    process->setProcessChannelMode(QProcess::MergedChannels);
+    QStringList fullArgs;
+    fullArgs << "-s" << m_appManageSerial << AppCommands::installArgs(static_cast<AppCommands::InstallStage>(stage), apkFile);
+
+    // 超大 APK 安装时间很长，但不能无限挂起
+    QTimer *watchdog = new QTimer(process);
+    watchdog->setSingleShot(true);
+    connect(watchdog, &QTimer::timeout, process, [process]() {
+        if (process->state() != QProcess::NotRunning) {
+            process->kill();
+        }
+    });
+    watchdog->start(15 * 60 * 1000);
+
+    connect(process, QOverload<int, QProcess::ExitStatus>::of(&QProcess::finished), this,
+            [this, process, apkFile, pkg, stage](int exitCode, QProcess::ExitStatus status) {
+        const QString output = QString::fromLocal8Bit(process->readAll()).trimmed();
+        process->deleteLater();
+        const bool success = status == QProcess::NormalExit && exitCode == 0
+                && AppCommands::isInstallSuccess(output);
+        logAppManage("  " + compactOutput(output));
+        finishInstallStep(success, apkFile, pkg, stage, output);
+    });
+    connect(process, &QProcess::errorOccurred, this, [this, process, apkFile, pkg, stage](QProcess::ProcessError error) {
+        if (error == QProcess::FailedToStart) {
+            process->deleteLater();
+            finishInstallStep(false, apkFile, pkg, stage, QString("failed to start adb"));
+        }
+    });
+
+    process->start(adb, fullArgs);
+}
+
+void Dialog::finishInstallStep(bool success, const QString &apkFile, const QString &pkg, int stage,
+                               const QString &output)
+{
+    if (success) {
+        ++m_installDone;
+        ++m_installOk;
+        setApkItemStatus(apkFile, tr("installed"), kStatusOk);
+        m_appManageProgress->setValue(m_installDone);
+        runNextInstall();
+        return;
+    }
+
+    // 签名冲突（debug 与 release 互相覆盖的典型情况）：卸载旧版后重装。
+    // 先按输出里的包名（若有）或 aapt 解析到的包名做整包卸载；多用户下整包卸载
+    // 不可用时退到当前用户卸载 —— 见 runUninstallForInstall()。
+    if (AppCommands::isSignatureConflictOutput(output)) {
+        const QString targetPkg = pkg.isEmpty() ? AppCommands::packageNameFromInstallFailure(output) : pkg;
+        if (!targetPkg.isEmpty()) {
+            logAppManage(tr("Signature conflict: uninstalling %1 and installing again").arg(targetPkg));
+            setApkItemStatus(apkFile, tr("signature conflict, reinstalling..."), kStatusRunning);
+            m_uninstallCurrentPkg = targetPkg;
+            m_uninstallInstallApk = apkFile;
+            m_uninstallStep = 0;
+            runUninstallForInstall();
+            return;
+        }
+    }
+
+    // 降级重试：版本降级 → -d；测试包限制 → -t；两者同时出现 → -t -d。
+    // 致命错误（空间不足、APK 损坏等）重试没有意义，直接失败。
+    if (!AppCommands::isFatalInstallFailure(output)) {
+        const bool downgrade = AppCommands::isVersionDowngradeOutput(output);
+        const bool testOnly = AppCommands::isTestOnlyOutput(output);
+        if (downgrade && testOnly && stage < AppCommands::InstallStageTestAndDowngrade) {
+            setApkItemStatus(apkFile, tr("retrying with -t -d..."), kStatusRunning);
+            runInstallStage(apkFile, pkg, AppCommands::InstallStageTestAndDowngrade);
+            return;
+        }
+        if (downgrade && stage < AppCommands::InstallStageDowngrade) {
+            setApkItemStatus(apkFile, tr("retrying with -d..."), kStatusRunning);
+            runInstallStage(apkFile, pkg, AppCommands::InstallStageDowngrade);
+            return;
+        }
+        if (testOnly && stage < AppCommands::InstallStageTest) {
+            setApkItemStatus(apkFile, tr("retrying with -t..."), kStatusRunning);
+            runInstallStage(apkFile, pkg, AppCommands::InstallStageTest);
+            return;
+        }
+    }
+
+    ++m_installDone;
+    ++m_installFail;
+    const QString reason = AppCommands::installFailureReason(output);
+    setApkItemStatus(apkFile, tr("failed: %1").arg(reason), kStatusFail);
+    logAppManage(tr("Install failed: %1 - %2").arg(QFileInfo(apkFile).fileName(), reason));
+    m_appManageProgress->setValue(m_installDone);
+    runNextInstall();
+}
+
+// ---------------------------------------------------------------------------
+// “卸载旧版后重装” 子流程（签名冲突）
+// ---------------------------------------------------------------------------
+
+void Dialog::runUninstallForInstall()
+{
+    const QString adb = resolveAdbPath();
+    const QString pkg = m_uninstallCurrentPkg;
+    const QString apk = m_uninstallInstallApk;
+    if (adb.isEmpty()) {
+        ++m_installDone;
+        ++m_installFail;
+        setApkItemStatus(apk, tr("failed: adb not found"), kStatusFail);
+        m_appManageProgress->setValue(m_installDone);
+        runNextInstall();
+        return;
+    }
+
+    auto *process = new QProcess(this);
+    process->setProcessChannelMode(QProcess::MergedChannels);
+    QStringList fullArgs;
+    fullArgs << "-s" << m_appManageSerial;
+    // 第 0 步：整包卸载；第 1 步：换 --user 卸载（多用户设备上该包装在其它的用户下时）
+    if (m_uninstallStep == 0) {
+        fullArgs << AppCommands::uninstallArgs(pkg);
+    } else {
+        fullArgs << AppCommands::uninstallArgs(pkg, m_uninstallUserId);
+    }
+
+    connect(process, QOverload<int, QProcess::ExitStatus>::of(&QProcess::finished), this,
+            [this, process, pkg, apk](int, QProcess::ExitStatus) {
+        const QString output = QString::fromLocal8Bit(process->readAll()).trimmed();
+        process->deleteLater();
+        const AppCommands::UninstallResult result = AppCommands::parseUninstallOutput(pkg, output);
+        logAppManage(QString("  uninstall %1 -> %2").arg(pkg, compactOutput(output)));
+
+        if (result.outcome == AppCommands::UninstallSuccess
+            || result.outcome == AppCommands::UninstallNotFound) {
+            // 旧版已卸载（或本就不存在），重新安装（不带 -r，因为已经没有了）
+            setApkItemStatus(apk, tr("reinstalling..."), kStatusRunning);
+            logAppManage(tr("Reinstalling %1").arg(QFileInfo(apk).fileName()));
+            runReinstallAfterUninstall();
+            return;
+        }
+
+        if (m_uninstallStep == 0) {
+            m_uninstallStep = 1;
+            m_uninstallUserId = currentUserId();
+            runUninstallForInstall();
+            return;
+        }
+
+        ++m_installDone;
+        ++m_installFail;
+        const QString reason = AppCommands::uninstallFailureReason(result.outcome, output);
+        setApkItemStatus(apk, tr("failed: %1").arg(reason), kStatusFail);
+        logAppManage(tr("Install failed: could not uninstall %1: %2").arg(pkg, reason));
+        m_appManageProgress->setValue(m_installDone);
+        runNextInstall();
+    });
+    connect(process, &QProcess::errorOccurred, this, [this, process, apk](QProcess::ProcessError error) {
+        if (error == QProcess::FailedToStart) {
+            process->deleteLater();
+            ++m_installDone;
+            ++m_installFail;
+            setApkItemStatus(apk, tr("failed: cannot run adb"), kStatusFail);
+            m_appManageProgress->setValue(m_installDone);
+            runNextInstall();
+        }
+    });
+    process->start(adb, fullArgs);
+}
+
+void Dialog::runReinstallAfterUninstall()
+{
+    const QString adb = resolveAdbPath();
+    const QString apk = m_uninstallInstallApk;
+    if (adb.isEmpty()) {
+        ++m_installDone;
+        ++m_installFail;
+        setApkItemStatus(apk, tr("failed: adb not found"), kStatusFail);
+        m_appManageProgress->setValue(m_installDone);
+        runNextInstall();
+        return;
+    }
+
+    auto *process = new QProcess(this);
+    process->setProcessChannelMode(QProcess::MergedChannels);
+    QStringList fullArgs;
+    fullArgs << "-s" << m_appManageSerial << "install" << "-r" << apk;
+
+    connect(process, QOverload<int, QProcess::ExitStatus>::of(&QProcess::finished), this,
+            [this, process, apk](int exitCode, QProcess::ExitStatus status) {
+        const QString output = QString::fromLocal8Bit(process->readAll()).trimmed();
+        process->deleteLater();
+        logAppManage("  install -> " + compactOutput(output));
+        const bool success = status == QProcess::NormalExit && exitCode == 0
+                && AppCommands::isInstallSuccess(output);
+        ++m_installDone;
+        if (success) {
+            ++m_installOk;
+            setApkItemStatus(apk, tr("installed"), kStatusOk);
+        } else {
+            ++m_installFail;
+            setApkItemStatus(apk, tr("failed: %1").arg(AppCommands::installFailureReason(output)), kStatusFail);
+        }
+        m_appManageProgress->setValue(m_installDone);
+        runNextInstall();
+    });
+    connect(process, &QProcess::errorOccurred, this, [this, process, apk](QProcess::ProcessError error) {
+        if (error == QProcess::FailedToStart) {
+            process->deleteLater();
+            ++m_installDone;
+            ++m_installFail;
+            setApkItemStatus(apk, tr("failed: cannot run adb"), kStatusFail);
+            m_appManageProgress->setValue(m_installDone);
+            runNextInstall();
+        }
+    });
+    process->start(adb, fullArgs);
+}
+
+int Dialog::currentUserId()
+{
+    // 当前前台用户：am get-current-user（Android 7+）; 拿不到就用 0
+    const QString adb = resolveAdbPath();
+    if (!adb.isEmpty()) {
+        QProcess process;
+        process.start(adb, QStringList() << "-s" << m_appManageSerial << "shell" << "am" << "get-current-user");
+        if (process.waitForFinished(5000)) {
+            const QString out = QString::fromLocal8Bit(process.readAll()).trimmed();
+            bool ok = false;
+            const int id = out.toInt(&ok);
+            if (ok) {
+                return id;
+            }
+        }
+    }
+    return 0;
+}
+
+// ---------------------------------------------------------------------------
+// 设备应用列表 / 用户列表
+// ---------------------------------------------------------------------------
+
+void Dialog::refreshDeviceApps()
+{
+    if (m_appManageBusy || m_refreshingDeviceApps) {
+        return;
+    }
+    const QString serial = ui->serialBox->currentText().trimmed();
+    if (serial.isEmpty()) {
+        m_appManageStatus->setText(tr("No device selected"));
+        return;
+    }
+    const QString adb = resolveAdbPath();
+    if (adb.isEmpty()) {
+        m_appManageStatus->setText(tr("adb not found"));
+        return;
+    }
+
+    m_appManageSerial = serial;
+    m_refreshingDeviceApps = true;
+    m_appManageStatus->setText(tr("Refreshing app list..."));
+
+    // 1) pm list users → 填充用户下拉框
+    // 2) pm list packages --user <current> → 填充应用列表
+    runShellCapture(serial, "pm list users", [this, serial](bool ok, const QString &out) {
+        if (m_appManageSerial != serial) {
+            return;
+        }
+        if (ok) {
+            const QList<AppCommands::AndroidUser> users = AppCommands::parseUsers(out);
+            const int previous = m_appTargetUserBox->currentData().toInt();
+            m_userBoxUpdating = true;
+            m_appTargetUserBox->blockSignals(true);
+            m_appTargetUserBox->clear();
+            for (const AppCommands::AndroidUser &user : users) {
+                m_appTargetUserBox->addItem(QString("%1: %2%3").arg(user.id).arg(user.name,
+                        user.running ? tr(" (current)") : QString()), user.id);
+            }
+            if (m_appTargetUserBox->count() == 0) {
+                m_appTargetUserBox->addItem("0", 0);
+            }
+            const int idx = m_appTargetUserBox->findData(previous);
+            m_appTargetUserBox->setCurrentIndex(idx >= 0 ? idx : 0);
+            m_appTargetUserBox->blockSignals(false);
+            m_userBoxUpdating = false;
+        }
+        loadDeviceAppsForUser();
+    });
+}
+
+void Dialog::loadDeviceAppsForUser()
+{
+    const int userId = m_appTargetUserBox->currentData().toInt();
+    const QString serial = m_appManageSerial;
+    if (serial.isEmpty()) {
+        m_refreshingDeviceApps = false;
+        return;
+    }
+    m_refreshingDeviceApps = true;
+    if (m_refreshDeviceAppsBtn) {
+        m_refreshDeviceAppsBtn->setEnabled(false);
+    }
+    runShellCapture(serial,
+                    QString("pm list packages --user %1").arg(userId),
+                    [this, userId, serial](bool ok, const QString &out) {
+        if (m_appManageSerial != serial) {
+            return;
+        }
+        m_refreshingDeviceApps = false;
+        if (m_refreshDeviceAppsBtn) {
+            m_refreshDeviceAppsBtn->setEnabled(true);
+        }
+        if (!ok) {
+            m_appManageStatus->setText(tr("Failed to list device apps"));
+            setAppManageBusy(false);
+            return;
+        }
+        QStringList packages = AppCommands::parsePackageList(out);
+        m_deviceAppList->clear();
+        for (const QString &pkg : packages) {
+            auto *item = new QListWidgetItem(pkg);
+            item->setData(Qt::UserRole, pkg);
+            item->setFlags(item->flags() | Qt::ItemIsUserCheckable | Qt::ItemIsEnabled);
+            item->setCheckState(Qt::Unchecked);
+            item->setForeground(QBrush(QColor(kStatusIdle)));
+            m_deviceAppList->addItem(item);
+        }
+        m_appManageStatus->setText(tr("Loaded %1 app(s) for user %2").arg(m_deviceAppList->count()).arg(userId));
+        setAppManageBusy(false);
+    });
+}
+
+// 直接执行一条 adb 命令并带回完整输出（阻塞短命令：pm list 之类）
+void Dialog::runShellCapture(const QString &serial, const QString &argument, std::function<void(bool, const QString &)> done)
+{
+    const QString adb = resolveAdbPath();
+    if (adb.isEmpty()) {
+        done(false, QString());
+        return;
+    }
+    auto *process = new QProcess(this);
+    process->setProcessChannelMode(QProcess::MergedChannels);
+    connect(process, QOverload<int, QProcess::ExitStatus>::of(&QProcess::finished), this,
+            [process, done](int exitCode, QProcess::ExitStatus status) {
+        const QString out = QString::fromLocal8Bit(process->readAll()).trimmed();
+        process->deleteLater();
+        done(status == QProcess::NormalExit && exitCode == 0, out);
+    });
+    connect(process, &QProcess::errorOccurred, this, [process, done](QProcess::ProcessError error) {
+        if (error == QProcess::FailedToStart) {
+            process->deleteLater();
+            done(false, QString());
+        }
+    });
+    process->start(adb, QStringList() << "-s" << serial << "shell" << argument);
+}
+
+// ---------------------------------------------------------------------------
+// 批量卸载
+// ---------------------------------------------------------------------------
+
+void Dialog::startBatchUninstall()
+{
+    if (m_appManageBusy || m_refreshingDeviceApps) {
+        return;
+    }
+    const QString serial = ui->serialBox->currentText().trimmed();
+    if (serial.isEmpty()) {
+        m_appManageStatus->setText(tr("No device selected"));
+        return;
+    }
+
+    m_uninstallQueue.clear();
+    for (int i = 0; i < m_deviceAppList->count(); ++i) {
+        QListWidgetItem *item = m_deviceAppList->item(i);
+        if (item->checkState() == Qt::Checked) {
+            m_uninstallQueue.append(item->data(Qt::UserRole).toString());
+        }
+    }
+    if (m_uninstallQueue.isEmpty()) {
+        return;
+    }
+
+    m_appManageSerial = serial;
+    m_uninstallDone = 0;
+    m_uninstallOk = 0;
+    m_uninstallFail = 0;
+    m_appManageProgress->setRange(0, m_uninstallQueue.size());
+    m_appManageProgress->setValue(0);
+    m_appManageLog->clear();
+    setAppManageBusy(true);
+    m_appManageStatus->setText(tr("Uninstalling %1 app(s)...").arg(m_uninstallQueue.size()));
+    runNextUninstall();
+}
+
+void Dialog::runNextUninstall()
+{
+    if (m_uninstallQueue.isEmpty()) {
+        m_appManageStatus->setText(tr("Uninstall finished: %1 succeeded, %2 failed").arg(m_uninstallOk).arg(m_uninstallFail));
+        m_appManageProgress->setValue(m_appManageProgress->maximum());
+        setAppManageBusy(false);
+        return;
+    }
+
+    m_uninstallCurrentPkg = m_uninstallQueue.takeFirst();
+    m_uninstallStep = 0;
+    setPkgItemStatus(m_uninstallCurrentPkg, tr("uninstalling..."), kStatusRunning);
+    logAppManage(QString("adb -s %1 uninstall %2").arg(m_appManageSerial, m_uninstallCurrentPkg));
+    uninstallPackageStep(m_uninstallCurrentPkg, 0);
+}
+
+void Dialog::uninstallPackageStep(const QString &pkg, int step)
+{
+    const QString adb = resolveAdbPath();
+    const int userId = m_appTargetUserBox ? m_appTargetUserBox->currentData().toInt() : 0;
+    if (adb.isEmpty()) {
+        ++m_uninstallDone;
+        ++m_uninstallFail;
+        setPkgItemStatus(pkg, tr("failed: adb not found"), kStatusFail);
+        m_appManageProgress->setValue(m_uninstallDone);
+        runNextUninstall();
+        return;
+    }
+
+    // step 0: adb uninstall --user <selected user> <pkg>
+    //   → 失败且是“该用户下没有”时，step 1 尝试不带 --user 的整包卸载
+    //   （多用户设备上包可能装在别的用户下；整包卸载也被拒绝时如实反馈）
+    auto *process = new QProcess(this);
+    process->setProcessChannelMode(QProcess::MergedChannels);
+    QStringList fullArgs;
+    fullArgs << "-s" << m_appManageSerial;
+    if (step == 0) {
+        fullArgs << AppCommands::uninstallArgs(pkg, userId);
+    } else {
+        fullArgs << AppCommands::uninstallArgs(pkg);
+    }
+
+    connect(process, QOverload<int, QProcess::ExitStatus>::of(&QProcess::finished), this,
+            [this, process, pkg, step](int, QProcess::ExitStatus) {
+        const QString output = QString::fromLocal8Bit(process->readAll()).trimmed();
+        process->deleteLater();
+        const AppCommands::UninstallResult result = AppCommands::parseUninstallOutput(pkg, output);
+        logAppManage("  " + compactOutput(output));
+
+        if (result.outcome == AppCommands::UninstallSuccess
+            || result.outcome == AppCommands::UninstallNotFound) {
+            ++m_uninstallDone;
+            ++m_uninstallOk;
+            setPkgItemStatus(pkg, tr("uninstalled"), kStatusOk);
+            m_appManageProgress->setValue(m_uninstallDone);
+            runNextUninstall();
+            return;
+        }
+
+        // 该用户下没有这个包 / 其它可重试失败：换一种卸载方式再试一次
+        if (step == 0 && AppCommands::isRetryableUninstall(result.outcome)) {
+            logAppManage(tr("  retry uninstall without --user: %1").arg(pkg));
+            uninstallPackageStep(pkg, 1);
+            return;
+        }
+
+        ++m_uninstallDone;
+        ++m_uninstallFail;
+        const QString reason = AppCommands::uninstallFailureReason(result.outcome, output);
+        setPkgItemStatus(pkg, tr("failed: %1").arg(reason), kStatusFail);
+        logAppManage(tr("Uninstall failed: %1 - %2").arg(pkg, reason));
+        m_appManageProgress->setValue(m_uninstallDone);
+        runNextUninstall();
+    });
+    connect(process, &QProcess::errorOccurred, this, [this, process, pkg, step](QProcess::ProcessError error) {
+        if (error == QProcess::FailedToStart) {
+            if (step == 0) {
+                process->deleteLater();
+                uninstallPackageStep(pkg, 1);
+            } else {
+                process->deleteLater();
+                ++m_uninstallDone;
+                ++m_uninstallFail;
+                setPkgItemStatus(pkg, tr("failed: cannot run adb"), kStatusFail);
+                m_appManageProgress->setValue(m_uninstallDone);
+                runNextUninstall();
+            }
+        }
+    });
+    process->start(adb, fullArgs);
+}
+
+
 void Dialog::on_stopServerBtn_clicked()
 {
     if (qsc::IDeviceManage::getInstance().disconnectDevice(ui->serialBox->currentText().trimmed())) {
@@ -1161,6 +2514,11 @@ void Dialog::on_wirelessConnectBtn_clicked()
     if (!port.isEmpty() && port != ip) {
         savePortHistory(port);
     }
+
+    // 记录完整地址，供下次启动自动重连
+    Config::getInstance().saveDeviceHistory(addr);
+    // 用户手动连回来，解除之前的断开抑制，允许它留在历史/自动重连
+    m_reconnectSuppressed.remove(addr);
 
     outLog("wireless connect...", false);
     QStringList adbArgs;
@@ -1490,6 +2848,15 @@ void Dialog::on_wifiConnectBtn_clicked()
 void Dialog::on_connectedPhoneList_itemDoubleClicked(QListWidgetItem *item)
 {
     Q_UNUSED(item);
+    // 刚点过这一行的“x”按钮，不再把这次双击当成连接
+    if (m_ignoreNextDoubleClick) {
+        m_ignoreNextDoubleClick = false;
+        return;
+    }
+    if (ui->connectedPhoneList->currentRow() < 0
+        || ui->connectedPhoneList->currentRow() >= ui->serialBox->count()) {
+        return;
+    }
     ui->serialBox->setCurrentIndex(ui->connectedPhoneList->currentRow());
     on_startServerBtn_clicked();
 }
@@ -1525,6 +2892,21 @@ void Dialog::on_useSingleModeCheck_clicked()
 void Dialog::on_serialBox_currentIndexChanged(const QString &arg1)
 {
     ui->userNameEdt->setText(Config::getInstance().getNickName(arg1));
+
+    // 设备应用列表/用户下拉框属于之前选中的设备，切设备后作废，避免误卸载到别的设备
+    if (m_deviceAppList && m_appManageSerial != arg1.trimmed()) {
+        m_deviceAppList->clear();
+        if (m_appTargetUserBox) {
+            m_appTargetUserBox->clear();
+        }
+        m_appManageSerial.clear();
+        if (!m_appManageBusy) {
+            setAppManageBusy(false);
+            if (m_appManageStatus) {
+                m_appManageStatus->setText(tr("Hit Refresh to list device apps"));
+            }
+        }
+    }
 }
 
 quint32 Dialog::getBitRate()
@@ -1574,9 +2956,297 @@ void Dialog::on_autoUpdatecheckBox_toggled(bool checked)
 {
     if (checked) {
         m_autoUpdatetimer.start(5000);
+        // 打开自动刷新时立刻尝试补连历史设备
+        QTimer::singleShot(0, this, [this]() { autoConnectHistoryDevices(); });
     } else {
         m_autoUpdatetimer.stop();
     }
+}
+
+void Dialog::initAdbHealthUi()
+{
+    // 一键修复按钮默认置灰，只有检测到 adb 异常时才可点
+    ui->adbRepairBtn->setEnabled(false);
+    ui->adbStatusLabel->setText(tr("adb server: checking"));
+
+    // 周期性探测 adb 健康状态（与自动刷新解耦，2 秒一次足够）
+    connect(&m_adbHealthTimer, &QTimer::timeout, this, &Dialog::checkAdbServerHealth);
+    m_adbHealthTimer.start(5000);
+    QTimer::singleShot(1500, this, &Dialog::checkAdbServerHealth);
+}
+
+void Dialog::updateAdbStatusUi(AdbServerState state, const QString &detail)
+{
+    const bool changed = (m_adbState != state);
+    m_adbState = state;
+
+    QString text;
+    QString color;
+    switch (state) {
+    case AdbStateHealthy:
+        text = tr("adb server: running");
+        color = "#4ec9b0";
+        break;
+    case AdbStateHung:
+        text = tr("adb server: hung");
+        color = "#e0a030";
+        break;
+    case AdbStateNotRunning:
+        text = tr("adb server: not running");
+        color = "#e05252";
+        break;
+    case AdbStateUnknown:
+    default:
+        text = tr("adb server: checking");
+        color = "#b4b4b4";
+        break;
+    }
+
+    if (!detail.isEmpty()) {
+        text += " (" + detail + ")";
+    }
+
+    if (changed) {
+        // 状态变化时记一条日志，便于排查"为什么按钮可点/不可点"
+        qInfo() << "adb server state ->" << static_cast<int>(state) << text;
+    }
+
+    ui->adbStatusLabel->setText(text);
+    ui->adbStatusLabel->setStyleSheet(QString("color: %1;").arg(color));
+    ui->adbStatusLabel->setToolTip(detail);
+
+    // 只有异常时才允许一键修复
+    const bool abnormal = (state == AdbStateHung || state == AdbStateNotRunning);
+    ui->adbRepairBtn->setEnabled(abnormal && m_repairProcess == nullptr);
+}
+
+void Dialog::checkAdbServerHealth()
+{
+    // 修复过程中不要叠加探测，避免干扰
+    if (m_repairProcess) {
+        return;
+    }
+
+    const QString adbPath = resolveAdbPath();
+    if (adbPath.isEmpty()) {
+        updateAdbStatusUi(AdbStateNotRunning, tr("adb not found"));
+        return;
+    }
+
+    // 异步执行 adb devices，绝不阻塞 UI。
+    // 只跑 devices，不主动 connect —— connect 到不可达地址会阻塞数十秒。
+    QProcess *probe = new QProcess(this);
+    probe->setProcessChannelMode(QProcess::MergedChannels);
+
+    // 看门狗：3 秒没结束就杀掉，避免探测堆积
+    QTimer::singleShot(3000, probe, [probe]() {
+        if (probe->state() != QProcess::NotRunning) {
+            probe->kill();
+        }
+    });
+
+    connect(probe, QOverload<int, QProcess::ExitStatus>::of(&QProcess::finished),
+            this, [this, probe](int exitCode, QProcess::ExitStatus status) {
+        const QString out = QString::fromLocal8Bit(probe->readAll());
+        probe->deleteLater();
+
+        if (status != QProcess::NormalExit) {
+            // 被看门狗杀掉：server 无响应
+            m_wirelessLostStreak = 0;
+            updateAdbStatusUi(AdbStateHung, tr("server not responding"));
+            return;
+        }
+
+        if (out.contains("cannot connect to daemon", Qt::CaseInsensitive)) {
+            updateAdbStatusUi(AdbStateNotRunning, tr("cannot connect to daemon"));
+            return;
+        }
+        if (out.contains("No route to host", Qt::CaseInsensitive)) {
+            updateAdbStatusUi(AdbStateHung, tr("No route to host"));
+            return;
+        }
+        if (exitCode != 0) {
+            updateAdbStatusUi(AdbStateHung, out.trimmed().left(60));
+            return;
+        }
+
+        // devices 正常返回。假死的关键信号：
+        // 历史里有无线设备，但当前一台都没连上 —— server 连不上局域网。
+        const QStringList wirelessHistory = repairTargets();
+        int wirelessConnected = 0;
+        for (int i = 0; i < ui->serialBox->count(); ++i) {
+            if (isWirelessSerial(ui->serialBox->itemText(i))) {
+                ++wirelessConnected;
+            }
+        }
+
+        // 去抖：只有连续 3 次（约 15 秒）都检测到无线设备全丢，才判定假死。
+        // 否则自动重连刚把设备连回来的瞬间会被误判，导致按钮忽亮忽灭。
+        if (!wirelessHistory.isEmpty() && wirelessConnected == 0) {
+            ++m_wirelessLostStreak;
+            if (m_wirelessLostStreak >= 3) {
+                updateAdbStatusUi(AdbStateHung, tr("wireless devices lost"));
+            }
+            return;
+        }
+
+        m_wirelessLostStreak = 0;
+        updateAdbStatusUi(AdbStateHealthy, QString());
+    });
+
+    connect(probe, &QProcess::errorOccurred, this, [this, probe](QProcess::ProcessError) {
+        probe->deleteLater();
+        updateAdbStatusUi(AdbStateNotRunning, tr("adb not found"));
+    });
+
+    probe->start(adbPath, QStringList() << "devices");
+}
+
+QStringList Dialog::repairTargets() const
+{
+    // 需要重新连接的无线地址：历史记录 + 当前列表里的无线设备
+    QStringList targets;
+    const QStringList history = Config::getInstance().getDeviceHistory();
+    for (const QString &serial : history) {
+        if (isWirelessSerial(serial) && !targets.contains(serial)) {
+            targets << serial;
+        }
+    }
+    for (int i = 0; i < ui->serialBox->count(); ++i) {
+        const QString serial = ui->serialBox->itemText(i);
+        if (isWirelessSerial(serial) && !targets.contains(serial)) {
+            targets << serial;
+        }
+    }
+    return targets;
+}
+
+void Dialog::on_adbRepairBtn_clicked()
+{
+    if (m_repairProcess) {
+        return;
+    }
+
+    ui->adbRepairBtn->setEnabled(false);
+    outLog("=== repair adb server ===", false);
+
+    // 组装修复步骤：kill-server → start-server → 逐个 connect
+    m_repairSteps.clear();
+    m_repairSteps << "kill-server";
+    m_repairSteps << "start-server";
+    for (const QString &addr : repairTargets()) {
+        m_repairSteps << (QStringList() << "connect" << addr).join(" ");
+    }
+    m_repairIndex = 0;
+    m_repairFailed = false;
+
+    m_repairProcess = new QProcess(this);
+    m_repairProcess->setProcessChannelMode(QProcess::MergedChannels);
+    connect(m_repairProcess, QOverload<int, QProcess::ExitStatus>::of(&QProcess::finished),
+            this, [this](int, QProcess::ExitStatus status) {
+        const QString out = QString::fromLocal8Bit(m_repairProcess->readAll()).trimmed();
+        if (!out.isEmpty()) {
+            outLog(out, false);
+        }
+
+        const QString step = m_repairIndex < m_repairSteps.size()
+                ? m_repairSteps.at(m_repairIndex)
+                : QString();
+        const bool isConnectStep = step.startsWith("connect ");
+        const bool isStartServer = (step == "start-server");
+
+        // connect 失败常返回 0，需要看输出；kill/start-server 看退出码
+        bool stepOk = (status == QProcess::NormalExit);
+        if (isConnectStep) {
+            stepOk = out.contains("connected to", Qt::CaseInsensitive)
+                    || out.contains("already connected", Qt::CaseInsensitive);
+        } else if (isStartServer) {
+            stepOk = out.contains("daemon started successfully", Qt::CaseInsensitive)
+                    || out.contains("daemon not running", Qt::CaseInsensitive)
+                    || out.contains("daemon started", Qt::CaseInsensitive);
+            // 若报 Address already in use，说明端口被别的 adb 占着
+            if (out.contains("Address already in use", Qt::CaseInsensitive)) {
+                stepOk = false;
+            }
+        } else if (step == "kill-server") {
+            // kill-server 没 server 时也可能非 0，不算失败
+            stepOk = true;
+        }
+
+        if (!stepOk) {
+            m_repairFailed = true;
+            outLog("  step failed: " + step, false);
+        }
+
+        ++m_repairIndex;
+        QTimer::singleShot(0, this, &Dialog::runAdbRepairStep);
+    });
+
+    connect(m_repairProcess, &QProcess::errorOccurred, this, [this](QProcess::ProcessError) {
+        if (m_repairProcess) {
+            m_repairFailed = true;
+            outLog("  adb process error", false);
+            m_repairIndex = m_repairSteps.size();
+            QTimer::singleShot(0, this, &Dialog::runAdbRepairStep);
+        }
+    });
+
+    runAdbRepairStep();
+}
+
+void Dialog::runAdbRepairStep()
+{
+    if (!m_repairProcess) {
+        return;
+    }
+
+    if (m_repairIndex >= m_repairSteps.size()) {
+        finishAdbRepair(!m_repairFailed);
+        return;
+    }
+
+    const QString step = m_repairSteps.at(m_repairIndex);
+    outLog("adb " + step, false);
+
+    QStringList args = step.split(' ', Qt::SkipEmptyParts);
+    const QString adbPath = resolveAdbPath();
+    if (adbPath.isEmpty()) {
+        m_repairFailed = true;
+        outLog("  adb not found", false);
+        ++m_repairIndex;
+        QTimer::singleShot(0, this, &Dialog::runAdbRepairStep);
+        return;
+    }
+
+    // 每步超时保护：connect 到不可达地址可能阻塞数十秒，超时即杀进程进入下一步。
+    // 用 generation 标记避免上一轮的超时误杀下一轮的命令。
+    const int generation = m_repairIndex;
+    QTimer::singleShot(8000, this, [this, generation]() {
+        if (!m_repairProcess || m_repairIndex != generation) {
+            return;
+        }
+        if (m_repairProcess->state() != QProcess::NotRunning) {
+            outLog("  step timeout", false);
+            m_repairFailed = true;
+            m_repairProcess->kill();
+        }
+    });
+
+    m_repairProcess->start(adbPath, args);
+}
+
+void Dialog::finishAdbRepair(bool success)
+{
+    if (m_repairProcess) {
+        m_repairProcess->deleteLater();
+        m_repairProcess = nullptr;
+    }
+
+    outLog(success ? "=== repair finished ===" : "=== repair failed ===", false);
+
+    // 修复后立刻重新探测状态并刷新设备列表
+    QTimer::singleShot(300, this, &Dialog::checkAdbServerHealth);
+    QTimer::singleShot(500, this, &Dialog::on_updateDevice_clicked);
 }
 
 void Dialog::loadIpHistory()

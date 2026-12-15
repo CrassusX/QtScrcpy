@@ -13,6 +13,26 @@ adb server version (41) doesn't match this client (39); killing...
 1. 任务管理器找到adb进程并杀死
 2. 配置QtScrcpy的config.ini中的AdbPath路径指向当前使用的adb
 
+## adb 报 No route to host，但 ping / nc 都通
+现象：无线设备连不上，adb 命令报 `No route to host`，但在设备 shell 里 `ping` / `nc` 局域网端口都正常，说明网络和设备端口没问题。
+根因：通常是旧的 adb server 进程网络状态异常（长时间运行、或与其它程序自带的不同版本 adb 争抢 5037 端口）。
+
+解决：重启 adb server，并重新连接无线设备。
+```
+adb kill-server && adb start-server
+adb connect 10.0.0.155:5555
+adb devices
+```
+
+注意：如果机器上同时存在多个版本的 adb（IDE/SDK 的 adb、QtScrcpy 内置的 adb），`kill-server && start-server` 可能重启的仍是那个有问题的旧版本。先确认 5037 端口只被一个 adb 占用、且版本一致，再操作：
+```
+# Windows: netstat -ano | findstr :5037
+# macOS/Linux:
+lsof -nP -iTCP:5037
+adb version
+```
+必要时先彻底杀掉所有 adb 进程，再用同一个（建议较新的）adb 启动 server，并把 QtScrcpy 的 config.ini 中 `AdbPath` 指向这个 adb，避免再次冲突。
+
 ## 手机通过数据线连接电脑，刷新设备列表以后，没有任何设备出现
 随便下载一个手机助手，尝试连接成功以后，再用QtScrcpy刷新设备列表连接
 

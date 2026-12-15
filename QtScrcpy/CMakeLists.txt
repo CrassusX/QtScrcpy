@@ -124,6 +124,10 @@ else()
 endif()
 
 find_package(Qt${QT_DESIRED_VERSION} REQUIRED COMPONENTS ${qt_required_components})
+if (QT_DESIRED_VERSION MATCHES 6)
+    # GuiPrivate is not part of the regular component list but is linked below
+    find_package(Qt${QT_DESIRED_VERSION} COMPONENTS GuiPrivate REQUIRED)
+endif()
 
 set(LINK_LIBS
     Qt${QT_DESIRED_VERSION}::Widgets
@@ -202,6 +206,8 @@ source_group(groupcontroller FILES ${QC_GROUP_CONTROLLER})
 set(QC_UTIL_SOURCES
     util/config.h
     util/config.cpp
+    util/appcommands.h
+    util/appcommands.cpp
     util/mousetap/mousetap.h
     util/mousetap/mousetap.cpp
     util/singleinstance.h

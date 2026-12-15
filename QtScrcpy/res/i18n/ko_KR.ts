@@ -36,8 +36,224 @@
         <translation>여기에 숨겨져 있어요!</translation>
     </message>
     <message>
+        <source>Batch install (APK)</source>
+        <translation>일괄 설치 (APK)</translation>
+    </message>
+    <message>
+        <source>Checked APKs are force-installed (adb install -r). If the overwrite is rejected because of a signature conflict (debug vs. release), the old app is uninstalled and the APK reinstalled automatically.</source>
+        <translation>선택한 APK 는 adb install -r 로 강제 덮어쓰기 설치됩니다. 서명 불일치(debug 버전과 정식 버전 상호 덮어쓰기)로 거부되면 기존 앱을 제거한 뒤 다시 설치합니다.</translation>
+    </message>
+    <message>
+        <source>Add APK...</source>
+        <translation>APK 추가...</translation>
+    </message>
+    <message>
+        <source>Clear</source>
+        <translation>지우기</translation>
+    </message>
+    <message>
+        <source>Install (0)</source>
+        <translation>설치 (0)</translation>
+    </message>
+    <message>
+        <source>Uninstall apps</source>
+        <translation>앱 제거</translation>
+    </message>
+    <message>
+        <source>User:</source>
+        <translation>사용자:</translation>
+    </message>
+    <message>
+        <source>Android user the apps are uninstalled from.</source>
+        <translation>선택한 앱을 제거할 Android 사용자입니다.</translation>
+    </message>
+    <message>
+        <source>Refresh</source>
+        <translation>새로고침</translation>
+    </message>
+    <message>
+        <source>Select all</source>
+        <translation>모두 선택</translation>
+    </message>
+    <message>
+        <source>Uninstall (0)</source>
+        <translation>제거 (0)</translation>
+    </message>
+    <message>
+        <source>Ready</source>
+        <translation>준비됨</translation>
+    </message>
+    <message>
+        <source>Operation log</source>
+        <translation>작업 로그</translation>
+    </message>
+    <message>
+        <source>Select APK files</source>
+        <translation>APK 파일 선택</translation>
+    </message>
+    <message>
+        <source>Android packages (*.apk)</source>
+        <translation>Android 패키지 (*.apk)</translation>
+    </message>
+    <message>
+        <source>Install (%1)</source>
+        <translation>설치 (%1)</translation>
+    </message>
+    <message>
+        <source>Uninstall (%1)</source>
+        <translation>제거 (%1)</translation>
+    </message>
+    <message>
+        <source>No device selected</source>
+        <translation>선택된 장치가 없습니다</translation>
+    </message>
+    <message>
+        <source>Installing %1 APK(s)...</source>
+        <translation>APK %1개 설치 중...</translation>
+    </message>
+    <message>
+        <source>Install finished: %1 succeeded, %2 failed</source>
+        <translation>설치 완료: 성공 %1개, 실패 %2개</translation>
+    </message>
+    <message>
+        <source>installing...</source>
+        <translation>설치 중...</translation>
+    </message>
+    <message>
+        <source>failed: adb not found</source>
+        <translation>실패: adb 를 찾을 수 없음</translation>
+    </message>
+    <message>
+        <source>installed</source>
+        <translation>설치됨</translation>
+    </message>
+    <message>
+        <source>Signature conflict: uninstalling %1 and installing again</source>
+        <translation>서명 불일치: %1 제거 후 다시 설치</translation>
+    </message>
+    <message>
+        <source>signature conflict, reinstalling...</source>
+        <translation>서명 불일치, 다시 설치 중...</translation>
+    </message>
+    <message>
+        <source>retrying with -t -d...</source>
+        <translation>-t -d 로 재시도 중...</translation>
+    </message>
+    <message>
+        <source>retrying with -d...</source>
+        <translation>-d 로 재시도 중...</translation>
+    </message>
+    <message>
+        <source>retrying with -t...</source>
+        <translation>-t 로 재시도 중...</translation>
+    </message>
+    <message>
+        <source>failed: %1</source>
+        <translation>실패: %1</translation>
+    </message>
+    <message>
+        <source>Install failed: %1 - %2</source>
+        <translation>설치 실패: %1 - %2</translation>
+    </message>
+    <message>
+        <source>reinstalling...</source>
+        <translation>다시 설치 중...</translation>
+    </message>
+    <message>
+        <source>Reinstalling %1</source>
+        <translation>%1 다시 설치 중</translation>
+    </message>
+    <message>
+        <source>Install failed: could not uninstall %1: %2</source>
+        <translation>설치 실패: %1 제거할 수 없음: %2</translation>
+    </message>
+    <message>
+        <source>failed: cannot run adb</source>
+        <translation>실패: adb 실행 불가</translation>
+    </message>
+    <message>
+        <source>adb not found</source>
+        <translation>adb를 찾을 수 없음</translation>
+    </message>
+    <message>
+        <source>Refreshing app list...</source>
+        <translation>앱 목록 새로고침 중...</translation>
+    </message>
+    <message>
+        <source> (current)</source>
+        <translation> (현재)</translation>
+    </message>
+    <message>
+        <source>Failed to list device apps</source>
+        <translation>장치 앱 목록을 가져오지 못했습니다</translation>
+    </message>
+    <message>
+        <source>Loaded %1 app(s) for user %2</source>
+        <translation>사용자 %2의 앱 %1개를 불러왔습니다</translation>
+    </message>
+    <message>
+        <source>Uninstalling %1 app(s)...</source>
+        <translation>앱 %1개 제거 중...</translation>
+    </message>
+    <message>
+        <source>Uninstall finished: %1 succeeded, %2 failed</source>
+        <translation>제거 완료: 성공 %1개, 실패 %2개</translation>
+    </message>
+    <message>
+        <source>uninstalling...</source>
+        <translation>제거 중...</translation>
+    </message>
+    <message>
+        <source>uninstalled</source>
+        <translation>제거됨</translation>
+    </message>
+    <message>
+        <source>  retry uninstall without --user: %1</source>
+        <translation>  --user 없이 제거 재시도: %1</translation>
+    </message>
+    <message>
+        <source>Uninstall failed: %1 - %2</source>
+        <translation>제거 실패: %1 - %2</translation>
+    </message>
+    <message>
         <source>select path</source>
         <translation>경로 선택</translation>
+    </message>
+    <message>
+        <source>Hit Refresh to list device apps</source>
+        <translation>"새로고침"을 눌러 장치 앱 목록을 가져오세요</translation>
+    </message>
+    <message>
+        <source>adb server: checking</source>
+        <translation>adb 서버: 확인 중</translation>
+    </message>
+    <message>
+        <source>adb server: running</source>
+        <translation>adb 서버: 실행 중</translation>
+    </message>
+    <message>
+        <source>adb server: hung</source>
+        <translation>adb 서버: 응답 없음</translation>
+    </message>
+    <message>
+        <source>adb server: not running</source>
+        <translation>adb 서버: 중지됨</translation>
+    </message>
+    <message>
+        <source>server not responding</source>
+        <translation>서버 응답 없음</translation>
+    </message>
+    <message>
+        <source>cannot connect to daemon</source>
+        <translation>adb 데몬에 연결할 수 없음</translation>
+    </message>
+    <message>
+        <source>No route to host</source>
+        <translation>호스트에 연결할 수 없음</translation>
+    </message>
+    <message>
+        <source>wireless devices lost</source>
+        <translation>무선 장치 모두 끊김</translation>
     </message>
     <message>
         <source>Clear History</source>
@@ -70,6 +286,10 @@
     <message>
         <source>Advanced Config</source>
         <translation>고급 설정</translation>
+    </message>
+    <message>
+        <source>App Management</source>
+        <translation>앱 관리</translation>
     </message>
     <message>
         <source>Advanced display</source>
@@ -242,6 +462,10 @@
     <message>
         <source>Open directory failed</source>
         <translation>디렉터리를 열지 못했습니다</translation>
+    </message>
+    <message>
+        <source>Disconnect this device</source>
+        <translation>이 장치 연결 해제</translation>
     </message>
     <message>
         <source>invalid display ID</source>
@@ -501,6 +725,14 @@
     <message>
         <source>Double click to connect:</source>
         <translation>더블 클릭하여 연결:</translation>
+    </message>
+    <message>
+        <source>adb server: checking</source>
+        <translation>adb 서버: 확인 중</translation>
+    </message>
+    <message>
+        <source>repair adb</source>
+        <translation>adb 복구</translation>
     </message>
     <message>
         <source>Decode Mode:</source>

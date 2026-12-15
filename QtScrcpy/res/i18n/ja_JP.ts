@@ -36,8 +36,224 @@
         <translation>ここに隠れています！</translation>
     </message>
     <message>
+        <source>Batch install (APK)</source>
+        <translation>一括インストール (APK)</translation>
+    </message>
+    <message>
+        <source>Checked APKs are force-installed (adb install -r). If the overwrite is rejected because of a signature conflict (debug vs. release), the old app is uninstalled and the APK reinstalled automatically.</source>
+        <translation>チェックした APK は adb install -r で強制上書きインストールします。署名の不一致（debug 版と正式版の上書き）で拒否された場合は、旧バージョンをアンインストールして再インストールします。</translation>
+    </message>
+    <message>
+        <source>Add APK...</source>
+        <translation>APK を追加...</translation>
+    </message>
+    <message>
+        <source>Clear</source>
+        <translation>クリア</translation>
+    </message>
+    <message>
+        <source>Install (0)</source>
+        <translation>インストール (0)</translation>
+    </message>
+    <message>
+        <source>Uninstall apps</source>
+        <translation>アプリのアンインストール</translation>
+    </message>
+    <message>
+        <source>User:</source>
+        <translation>ユーザー:</translation>
+    </message>
+    <message>
+        <source>Android user the apps are uninstalled from.</source>
+        <translation>選択したアプリをアンインストールする Android ユーザー。</translation>
+    </message>
+    <message>
+        <source>Refresh</source>
+        <translation>更新</translation>
+    </message>
+    <message>
+        <source>Select all</source>
+        <translation>すべて選択</translation>
+    </message>
+    <message>
+        <source>Uninstall (0)</source>
+        <translation>アンインストール (0)</translation>
+    </message>
+    <message>
+        <source>Ready</source>
+        <translation>準備完了</translation>
+    </message>
+    <message>
+        <source>Operation log</source>
+        <translation>操作ログ</translation>
+    </message>
+    <message>
+        <source>Select APK files</source>
+        <translation>APK ファイルを選択</translation>
+    </message>
+    <message>
+        <source>Android packages (*.apk)</source>
+        <translation>Android パッケージ (*.apk)</translation>
+    </message>
+    <message>
+        <source>Install (%1)</source>
+        <translation>インストール (%1)</translation>
+    </message>
+    <message>
+        <source>Uninstall (%1)</source>
+        <translation>アンインストール (%1)</translation>
+    </message>
+    <message>
+        <source>No device selected</source>
+        <translation>デバイスが選択されていません</translation>
+    </message>
+    <message>
+        <source>Installing %1 APK(s)...</source>
+        <translation>%1 個の APK をインストール中...</translation>
+    </message>
+    <message>
+        <source>Install finished: %1 succeeded, %2 failed</source>
+        <translation>インストール完了: 成功 %1 件、失敗 %2 件</translation>
+    </message>
+    <message>
+        <source>installing...</source>
+        <translation>インストール中...</translation>
+    </message>
+    <message>
+        <source>failed: adb not found</source>
+        <translation>失敗: adb が見つかりません</translation>
+    </message>
+    <message>
+        <source>installed</source>
+        <translation>インストール済み</translation>
+    </message>
+    <message>
+        <source>Signature conflict: uninstalling %1 and installing again</source>
+        <translation>署名の不一致: %1 をアンインストールして再インストール</translation>
+    </message>
+    <message>
+        <source>signature conflict, reinstalling...</source>
+        <translation>署名の不一致、再インストール中...</translation>
+    </message>
+    <message>
+        <source>retrying with -t -d...</source>
+        <translation>-t -d で再試行中...</translation>
+    </message>
+    <message>
+        <source>retrying with -d...</source>
+        <translation>-d で再試行中...</translation>
+    </message>
+    <message>
+        <source>retrying with -t...</source>
+        <translation>-t で再試行中...</translation>
+    </message>
+    <message>
+        <source>failed: %1</source>
+        <translation>失敗: %1</translation>
+    </message>
+    <message>
+        <source>Install failed: %1 - %2</source>
+        <translation>インストール失敗: %1 - %2</translation>
+    </message>
+    <message>
+        <source>reinstalling...</source>
+        <translation>再インストール中...</translation>
+    </message>
+    <message>
+        <source>Reinstalling %1</source>
+        <translation>%1 を再インストール中</translation>
+    </message>
+    <message>
+        <source>Install failed: could not uninstall %1: %2</source>
+        <translation>インストール失敗: %1 をアンインストールできません: %2</translation>
+    </message>
+    <message>
+        <source>failed: cannot run adb</source>
+        <translation>失敗: adb を実行できません</translation>
+    </message>
+    <message>
+        <source>adb not found</source>
+        <translation>adb が見つかりません</translation>
+    </message>
+    <message>
+        <source>Refreshing app list...</source>
+        <translation>アプリ一覧を更新中...</translation>
+    </message>
+    <message>
+        <source> (current)</source>
+        <translation>（現在）</translation>
+    </message>
+    <message>
+        <source>Failed to list device apps</source>
+        <translation>デバイスのアプリ一覧の取得に失敗しました</translation>
+    </message>
+    <message>
+        <source>Loaded %1 app(s) for user %2</source>
+        <translation>ユーザー %2 のアプリを %1 件読み込みました</translation>
+    </message>
+    <message>
+        <source>Uninstalling %1 app(s)...</source>
+        <translation>%1 個のアプリをアンインストール中...</translation>
+    </message>
+    <message>
+        <source>Uninstall finished: %1 succeeded, %2 failed</source>
+        <translation>アンインストール完了: 成功 %1 件、失敗 %2 件</translation>
+    </message>
+    <message>
+        <source>uninstalling...</source>
+        <translation>アンインストール中...</translation>
+    </message>
+    <message>
+        <source>uninstalled</source>
+        <translation>アンインストール済み</translation>
+    </message>
+    <message>
+        <source>  retry uninstall without --user: %1</source>
+        <translation>  --user なしでアンインストール再試行: %1</translation>
+    </message>
+    <message>
+        <source>Uninstall failed: %1 - %2</source>
+        <translation>アンインストール失敗: %1 - %2</translation>
+    </message>
+    <message>
         <source>select path</source>
         <translation>パスを選択</translation>
+    </message>
+    <message>
+        <source>Hit Refresh to list device apps</source>
+        <translation>「更新」を押してデバイスのアプリ一覧を取得してください</translation>
+    </message>
+    <message>
+        <source>adb server: checking</source>
+        <translation>adb サーバー: 確認中</translation>
+    </message>
+    <message>
+        <source>adb server: running</source>
+        <translation>adb サーバー: 実行中</translation>
+    </message>
+    <message>
+        <source>adb server: hung</source>
+        <translation>adb サーバー: 応答なし</translation>
+    </message>
+    <message>
+        <source>adb server: not running</source>
+        <translation>adb サーバー: 停止</translation>
+    </message>
+    <message>
+        <source>server not responding</source>
+        <translation>サーバー応答なし</translation>
+    </message>
+    <message>
+        <source>cannot connect to daemon</source>
+        <translation>adb デーモンに接続できません</translation>
+    </message>
+    <message>
+        <source>No route to host</source>
+        <translation>ホストに到達できません</translation>
+    </message>
+    <message>
+        <source>wireless devices lost</source>
+        <translation>ワイヤレス機器が全て切断</translation>
     </message>
     <message>
         <source>Clear History</source>
@@ -120,6 +336,10 @@
         <translation>アプリを起動</translation>
     </message>
     <message>
+        <source>Disconnect this device</source>
+        <translation>このデバイスの接続を切断</translation>
+    </message>
+    <message>
         <source>invalid display ID</source>
         <translation>無効なディスプレイ ID</translation>
     </message>
@@ -190,6 +410,10 @@
     <message>
         <source>Advanced Config</source>
         <translation>高度な設定</translation>
+    </message>
+    <message>
+        <source>App Management</source>
+        <translation>アプリ管理</translation>
     </message>
     <message>
         <source>Application configuration</source>
@@ -501,6 +725,14 @@
     <message>
         <source>Double click to connect:</source>
         <translation>ダブルクリックで接続:</translation>
+    </message>
+    <message>
+        <source>adb server: checking</source>
+        <translation>adb サーバー: 確認中</translation>
+    </message>
+    <message>
+        <source>repair adb</source>
+        <translation>adb を修復</translation>
     </message>
     <message>
         <source>Decode Mode:</source>

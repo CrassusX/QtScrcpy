@@ -93,6 +93,12 @@ public:
     QStringList getPortHistory(); 
     void clearPortHistory();
 
+    // Device history methods (full adb serial, such as "192.168.0.2:5555")
+    void saveDeviceHistory(const QString &serial);
+    QStringList getDeviceHistory();
+    void removeDeviceHistory(const QString &serial);
+    void clearDeviceHistory();
+
 private:
     explicit Config(QObject *parent = nullptr);
     const QString &getConfigPath();
