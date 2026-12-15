@@ -263,6 +263,11 @@ Dialog::Dialog(QWidget *parent) : QWidget(parent), ui(new Ui::Widget)
         bool newLine = true;
         QStringList args = m_adb.arguments();
 
+        // 命令结束（正常或出错）后停掉看门狗，避免它在下一条命令期间误杀
+        if (processResult != qsc::AdbProcess::AER_SUCCESS_START) {
+            m_adbWatchdog.stop();
+        }
+
         switch (processResult) {
         case qsc::AdbProcess::AER_ERROR_START:
             break;
@@ -358,6 +363,8 @@ Dialog::Dialog(QWidget *parent) : QWidget(parent), ui(new Ui::Widget)
     // 启动时自动重连历史设备：延迟到窗口显示、首次 adb devices 返回之后再开始，
     // 避免与构造过程中的刷新抢同一个 adb 进程。
     connect(&m_reconnectTimer, &QTimer::timeout, this, &Dialog::startNextReconnect);
+    m_adbWatchdog.setSingleShot(true);
+    connect(&m_adbWatchdog, &QTimer::timeout, this, &Dialog::onAdbWatchdogTimeout);
     QTimer::singleShot(1000, this, [this]() { autoConnectHistoryDevices(); });
 
     // adb server 健康检测 + 一键修复
@@ -869,9 +876,9 @@ void Dialog::execAdbCmd()
     QString cmd = ui->adbCommandEdt->text().trimmed();
     outLog("adb " + cmd, false);
 #if QT_VERSION >= QT_VERSION_CHECK(5, 15, 0)
-    m_adb.execute(ui->serialBox->currentText().trimmed(), cmd.split(" ", Qt::SkipEmptyParts));
+    executeAdb(ui->serialBox->currentText().trimmed(), cmd.split(" ", Qt::SkipEmptyParts));
 #else
-    m_adb.execute(ui->serialBox->currentText().trimmed(), cmd.split(" ", QString::SkipEmptyParts));
+    executeAdb(ui->serialBox->currentText().trimmed(), cmd.split(" ", QString::SkipEmptyParts));
 #endif
 }
 
@@ -954,7 +961,7 @@ void Dialog::on_updateDevice_clicked()
         return;
     }
     outLog("update devices...", false);
-    m_adb.execute("", QStringList() << "devices");
+    executeAdb("", QStringList() << "devices");
 }
 
 void Dialog::initDeviceListUi()
@@ -1101,7 +1108,7 @@ void Dialog::disconnectDeviceBySerial(const QString &serial, int retry)
     }
 
     outLog("disconnect " + serial + "...", false);
-    m_adb.execute("", QStringList() << "disconnect" << serial);
+    executeAdb("", QStringList() << "disconnect" << serial);
 }
 
 void Dialog::autoConnectHistoryDevices(bool verbose)
@@ -1174,27 +1181,22 @@ void Dialog::startNextReconnect()
 
     m_reconnectSerial = serial;
     outLog("reconnect " + serial + "...", false);
-    m_adb.execute("", QStringList() << "connect" << serial);
-
-    // 看门狗：若 adb 的结果回调没有回来（例如进程起不来），别把重连永久卡住
-    QTimer::singleShot(8000, this, [this, serial]() {
-        if (serial != m_reconnectSerial) {
-            return;
-        }
-        m_reconnectSerial.clear();
-        m_reconnectFailedAt.insert(serial, QDateTime::currentMSecsSinceEpoch());
-        if (!m_reconnectQueue.isEmpty()) {
-            m_reconnectTimer.start(100);
-        }
-    });
+    // 超时看门狗由 executeAdb 统一负责（10 秒后强杀并按失败回调），这里不再叠一个
+    executeAdb("", QStringList() << "connect" << serial, 10000);
 }
 
 void Dialog::onReconnectResult(const QString &serial, bool success)
 {
-    if (serial != m_reconnectSerial) {
-        return;
+    // 自动重连用 m_reconnectSerial 占位；手动点「无线连接」时它为空。
+    // 以前这里只要是“不是本次自动重连的 serial”就直接 return，手动连接的结果被吞掉：
+    // 设备列表不刷新，日志也看不到成功/失败。现在手动连接同样能走到下面。
+    if (!m_reconnectSerial.isEmpty()) {
+        if (serial != m_reconnectSerial) {
+            // 自动重连进行中收到别的地址的结果：不是本次的，忽略
+            return;
+        }
+        m_reconnectSerial.clear();
     }
-    m_reconnectSerial.clear();
 
     if (success) {
         m_reconnectFailedAt.remove(serial);
@@ -2524,7 +2526,7 @@ void Dialog::on_wirelessConnectBtn_clicked()
     QStringList adbArgs;
     adbArgs << "connect";
     adbArgs << addr;
-    m_adb.execute("", adbArgs);
+    executeAdb("", adbArgs, 10000);
 }
 
 void Dialog::on_startAdbdBtn_clicked()
@@ -2537,7 +2539,7 @@ void Dialog::on_startAdbdBtn_clicked()
     QStringList adbArgs;
     adbArgs << "tcpip";
     adbArgs << "5555";
-    m_adb.execute(ui->serialBox->currentText().trimmed(), adbArgs);
+    executeAdb(ui->serialBox->currentText().trimmed(), adbArgs, 10000);
 }
 
 void Dialog::outLog(const QString &log, bool newLine)
@@ -2571,6 +2573,32 @@ bool Dialog::checkAdbRun()
     return m_adb.isRuning();
 }
 
+void Dialog::executeAdb(const QString &serial, const QStringList &args, int timeoutMs)
+{
+    // 每次执行前重置看门狗：正常命令结束时会 stop，超时未结束说明这条 adb 挂住了
+    m_adbWatchdog.stop();
+    if (timeoutMs > 0) {
+        m_adbWatchdog.start(timeoutMs);
+    }
+    m_adb.execute(serial, args);
+}
+
+void Dialog::onAdbWatchdogTimeout()
+{
+    m_adbWatchdog.stop();
+    if (!m_adb.isRuning()) {
+        return;
+    }
+
+    // adb connect 到不可达地址会挂 75 秒左右，期间所有按钮都会被 checkAdbRun() 挡下
+    // （日志里只看到 “wait for the end of the current command to run”）。超时后强杀，
+    // 让 m_adb 回到空闲状态；被 kill 后 QProcess 仍会发 finished，结果回调按失败处理。
+    const QStringList args = m_adb.arguments();
+    qWarning() << "adb command timed out:" << args.join(" ");
+    m_adb.kill();
+    outLog("adb command timed out, killed", false);
+}
+
 void Dialog::on_getIPBtn_clicked()
 {
     if (checkAdbRun()) {
@@ -2595,7 +2623,7 @@ void Dialog::on_getIPBtn_clicked()
     adbArgs << "ifconfig";
     adbArgs << "wlan0";
 #endif
-    m_adb.execute(ui->serialBox->currentText().trimmed(), adbArgs);
+    executeAdb(ui->serialBox->currentText().trimmed(), adbArgs);
 }
 
 void Dialog::getIPbyIp()
@@ -2608,7 +2636,7 @@ void Dialog::getIPbyIp()
     adbArgs << "shell";
     adbArgs << "ip -o a";
 
-    m_adb.execute(ui->serialBox->currentText().trimmed(), adbArgs);
+    executeAdb(ui->serialBox->currentText().trimmed(), adbArgs);
 }
 
 void Dialog::onDeviceConnected(bool success, const QString &serial, const QString &deviceName, const QSize &size)
@@ -2685,7 +2713,7 @@ void Dialog::on_wirelessDisConnectBtn_clicked()
     QStringList adbArgs;
     adbArgs << "disconnect";
     adbArgs << addr;
-    m_adb.execute("", adbArgs);
+    executeAdb("", adbArgs);
 }
 
 void Dialog::on_selectRecordPathBtn_clicked()

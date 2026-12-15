@@ -107,6 +107,11 @@ private slots:
 
 private:
     bool checkAdbRun();
+    // m_adb 的看门狗：adb 命令（尤其是 connect 到不可达地址）会挂起数十秒，
+    // 期间 m_adb 一直被占用；超时后强制杀掉，避免整个 UI 被“wait for the end of
+    // the current command to run”卡死。只对挂起的命令生效，正常命令会先结束。
+    void executeAdb(const QString &serial, const QStringList &args, int timeoutMs = 15000);
+    void onAdbWatchdogTimeout();
     void initUI();
     void updateBootConfig(bool toView = true);
     void execAdbCmd();
@@ -265,6 +270,8 @@ private:
     QMap<QString, qint64> m_reconnectFailedAt;
     // 用户主动点“x”断开的地址，本次运行内不再自动重连（重启程序恢复）
     QSet<QString> m_reconnectSuppressed;
+
+    QTimer m_adbWatchdog;
 
     AdbServerState m_adbState = AdbStateUnknown;
     int m_wirelessLostStreak = 0;   // 连续检测到"无线设备全丢"的次数，用于去抖
