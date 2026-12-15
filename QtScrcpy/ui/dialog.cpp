@@ -1009,6 +1009,41 @@ void Dialog::updateDeviceList(const QStringList &devices)
             m_reconnectQueue.removeAt(i);
         }
     }
+
+    // 应用管理页的目标设备下拉框镜像这份清单
+    syncAppTargetDeviceBox();
+}
+
+void Dialog::syncAppTargetDeviceBox()
+{
+    if (!m_appTargetDeviceBox) {
+        return;
+    }
+    m_userBoxUpdating = true;
+    const QString current = ui->serialBox->currentText().trimmed();
+    QStringList items;
+    for (int i = 0; i < ui->serialBox->count(); ++i) {
+        const QString s = ui->serialBox->itemText(i).trimmed();
+        if (!s.isEmpty()) {
+            items << s;
+        }
+    }
+    QStringList targetItems;
+    for (int i = 0; i < m_appTargetDeviceBox->count(); ++i) {
+        targetItems << m_appTargetDeviceBox->itemText(i).trimmed();
+    }
+    if (targetItems != items || m_appTargetDeviceBox->currentText().trimmed() != current) {
+        m_appTargetDeviceBox->clear();
+        m_appTargetDeviceBox->addItems(items);
+        const int idx = m_appTargetDeviceBox->findText(current);
+        if (idx >= 0) {
+            m_appTargetDeviceBox->setCurrentIndex(idx);
+        } else if (!current.isEmpty()) {
+            m_appTargetDeviceBox->addItem(current);
+            m_appTargetDeviceBox->setCurrentIndex(m_appTargetDeviceBox->count() - 1);
+        }
+    }
+    m_userBoxUpdating = false;
 }
 
 QString Dialog::deviceSerialFromItem(const QListWidgetItem *item) const
@@ -1640,6 +1675,14 @@ void Dialog::initAppManageUi(QWidget *parent)
     auto *layout = new QVBoxLayout(parent);
     layout->setContentsMargins(0, 0, 0, 0);
 
+    // --- 目标设备：安装/卸载都装到这台设备上，与“USB线”区域的序列号下拉框联动 ---
+    auto *targetRow = new QHBoxLayout();
+    targetRow->addWidget(new QLabel(tr("Target device:"), parent));
+    m_appTargetDeviceBox = new QComboBox(parent);
+    m_appTargetDeviceBox->setToolTip(tr("Install and uninstall operate on this device."));
+    targetRow->addWidget(m_appTargetDeviceBox, 1);
+    layout->addLayout(targetRow);
+
     // --- 待安装 APK 列表 ---
     auto *installGroup = new QGroupBox(tr("Batch install (APK)"), parent);
     auto *installLayout = new QVBoxLayout(installGroup);
@@ -1726,6 +1769,23 @@ void Dialog::initAppManageUi(QWidget *parent)
     });
     connect(m_installApkBtn, &QPushButton::clicked, this, &Dialog::startBatchInstall);
     connect(m_refreshDeviceAppsBtn, &QPushButton::clicked, this, &Dialog::refreshDeviceApps);
+
+    // 目标设备下拉框与主界面 serialBox 双向同步：本页直接换设备 =
+    // 把 serialBox 切到同一项（serialBox 的 currentIndexChanged 会清掉旧设备的应用列表）
+    connect(m_appTargetDeviceBox, &QComboBox::currentTextChanged, this, [this](const QString &text) {
+        const QString serial = text.trimmed();
+        if (serial.isEmpty() || m_userBoxUpdating) {
+            return;
+        }
+        if (ui->serialBox->currentText().trimmed() != serial) {
+            ui->serialBox->setCurrentText(serial);
+        }
+    });
+    // serialBox 变化（刷新设备列表/换设备）时把本页下拉框镜像成同一份设备清单
+    connect(ui->serialBox, &QComboBox::currentTextChanged, this, [this](const QString &) {
+        syncAppTargetDeviceBox();
+    });
+
     connect(m_selectAllAppsBtn, &QPushButton::clicked, this, [this]() {
         if (m_appManageBusy || m_deviceAppList->count() == 0) {
             return;
@@ -1793,6 +1853,7 @@ void Dialog::setAppManageBusy(bool busy)
     if (m_refreshDeviceAppsBtn) m_refreshDeviceAppsBtn->setEnabled(!busy && !m_refreshingDeviceApps);
     if (m_selectAllAppsBtn) m_selectAllAppsBtn->setEnabled(!busy);
     if (m_appTargetUserBox) m_appTargetUserBox->setEnabled(!busy);
+    if (m_appTargetDeviceBox) m_appTargetDeviceBox->setEnabled(!busy);
     m_apkList->setEnabled(!busy);
     m_deviceAppList->setEnabled(!busy);
     if (m_installApkBtn) {
@@ -1943,7 +2004,8 @@ void Dialog::startBatchInstall()
     if (m_appManageBusy || m_refreshingDeviceApps) {
         return;
     }
-    const QString serial = ui->serialBox->currentText().trimmed();
+    const QString serial = (m_appTargetDeviceBox ? m_appTargetDeviceBox->currentText().trimmed()
+                                                 : ui->serialBox->currentText().trimmed());
     if (serial.isEmpty()) {
         m_appManageStatus->setText(tr("No device selected"));
         return;
@@ -2244,7 +2306,8 @@ void Dialog::refreshDeviceApps()
     if (m_appManageBusy || m_refreshingDeviceApps) {
         return;
     }
-    const QString serial = ui->serialBox->currentText().trimmed();
+    const QString serial = (m_appTargetDeviceBox ? m_appTargetDeviceBox->currentText().trimmed()
+                                                 : ui->serialBox->currentText().trimmed());
     if (serial.isEmpty()) {
         m_appManageStatus->setText(tr("No device selected"));
         return;
@@ -2363,7 +2426,8 @@ void Dialog::startBatchUninstall()
     if (m_appManageBusy || m_refreshingDeviceApps) {
         return;
     }
-    const QString serial = ui->serialBox->currentText().trimmed();
+    const QString serial = (m_appTargetDeviceBox ? m_appTargetDeviceBox->currentText().trimmed()
+                                                 : ui->serialBox->currentText().trimmed());
     if (serial.isEmpty()) {
         m_appManageStatus->setText(tr("No device selected"));
         return;

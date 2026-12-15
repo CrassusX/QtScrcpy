@@ -218,6 +218,8 @@ private:
     QPushButton *m_refreshAppsBtn = nullptr;
 
     // ---- App management page ----
+    QComboBox *m_appTargetDeviceBox = nullptr; // install/uninstall target device (mirrors serialBox)
+    void syncAppTargetDeviceBox();
     QListWidget *m_apkList = nullptr;          // pending APK files (checked = to install)
     QListWidget *m_deviceAppList = nullptr;    // device packages (checked = to uninstall)
     QPushButton *m_addApkBtn = nullptr;
