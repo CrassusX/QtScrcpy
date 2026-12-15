@@ -1096,8 +1096,17 @@ void Dialog::disconnectDeviceBySerial(const QString &serial, int retry)
     }
 
     if (m_adb.isRuning()) {
-        // adb 是单实例串行执行的，等当前命令结束后再断开；限制重试次数避免卡死
-        if (retry < 20) {
+        // adb 是单实例串行执行的，等当前命令结束后再断开。
+        // 当前命令可能是一条自动重连的 connect（到不可达地址会挂到看门狗 10 秒），
+        // 也可能是一次 devices 刷新；用户主动点“x”应该优先，所以直接把连接命令
+        // 杀掉让 m_adb 空出来，而不是干等（原来只等 20×200ms，4 秒后直接 skipped）。
+        const QStringList runningArgs = m_adb.arguments();
+        if (runningArgs.contains("connect")) {
+            qWarning() << "disconnect: kill running" << runningArgs.join(" ");
+            m_adb.kill();
+            m_adbWatchdog.stop();
+        }
+        if (retry < 100) {
             QTimer::singleShot(200, this, [this, serial, retry]() {
                 disconnectDeviceBySerial(serial, retry + 1);
             });
