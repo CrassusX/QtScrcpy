@@ -229,6 +229,9 @@ private:
     QPushButton *m_selectAllAppsBtn = nullptr;
     QPushButton *m_uninstallAppsBtn = nullptr;
     QComboBox *m_appTargetUserBox = nullptr;   // uninstall target user (multi-user devices)
+    QLineEdit *m_appSearchEdit = nullptr;      // filter the package list by name
+    void applyAppListFilter();
+    void clearAppSearch();
     QProgressBar *m_appManageProgress = nullptr;
     QLabel *m_appManageStatus = nullptr;
     QPlainTextEdit *m_appManageLog = nullptr;

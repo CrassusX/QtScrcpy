@@ -1720,6 +1720,13 @@ void Dialog::initAppManageUi(QWidget *parent)
     deviceTop->addWidget(m_refreshDeviceAppsBtn);
     deviceLayout->addLayout(deviceTop);
 
+    // 包名搜索：按关键词实时过滤下面的应用列表（大小写不敏感，清空恢复全部）
+    m_appSearchEdit = new QLineEdit(deviceGroup);
+    m_appSearchEdit->setPlaceholderText(tr("Search package..."));
+    m_appSearchEdit->setClearButtonEnabled(true);
+    deviceLayout->addWidget(m_appSearchEdit);
+    connect(m_appSearchEdit, &QLineEdit::textChanged, this, [this]() { applyAppListFilter(); });
+
     m_deviceAppList = new QListWidget(deviceGroup);
     m_deviceAppList->setAlternatingRowColors(true);
     deviceLayout->addWidget(m_deviceAppList, 1);
@@ -1790,8 +1797,12 @@ void Dialog::initAppManageUi(QWidget *parent)
         if (m_appManageBusy || m_deviceAppList->count() == 0) {
             return;
         }
+        // 只统计可见行：搜索过滤后“全选”只作用于当前筛出的包，隐藏行的勾选不动
         bool allChecked = true;
         for (int i = 0; i < m_deviceAppList->count(); ++i) {
+            if (m_deviceAppList->isRowHidden(i)) {
+                continue;
+            }
             if (m_deviceAppList->item(i)->checkState() != Qt::Checked) {
                 allChecked = false;
                 break;
@@ -1800,6 +1811,9 @@ void Dialog::initAppManageUi(QWidget *parent)
         const Qt::CheckState state = allChecked ? Qt::Unchecked : Qt::Checked;
         m_deviceAppList->blockSignals(true);
         for (int i = 0; i < m_deviceAppList->count(); ++i) {
+            if (m_deviceAppList->isRowHidden(i)) {
+                continue;
+            }
             m_deviceAppList->item(i)->setCheckState(state);
         }
         m_deviceAppList->blockSignals(false);
@@ -1854,6 +1868,7 @@ void Dialog::setAppManageBusy(bool busy)
     if (m_selectAllAppsBtn) m_selectAllAppsBtn->setEnabled(!busy);
     if (m_appTargetUserBox) m_appTargetUserBox->setEnabled(!busy);
     if (m_appTargetDeviceBox) m_appTargetDeviceBox->setEnabled(!busy);
+    if (m_appSearchEdit) m_appSearchEdit->setEnabled(!busy);
     m_apkList->setEnabled(!busy);
     m_deviceAppList->setEnabled(!busy);
     if (m_installApkBtn) {
@@ -2388,8 +2403,44 @@ void Dialog::loadDeviceAppsForUser()
             m_deviceAppList->addItem(item);
         }
         m_appManageStatus->setText(tr("Loaded %1 app(s) for user %2").arg(m_deviceAppList->count()).arg(userId));
+        // 新列表灌进来后按当前搜索词过滤一次（加载前先清空搜索，避免旧关键词掩盖新列表）
+        if (m_appSearchEdit && !m_appSearchEdit->text().isEmpty()) {
+            m_appSearchEdit->clear();
+        }
+        applyAppListFilter();
         setAppManageBusy(false);
     });
+}
+
+// 按搜索框关键词过滤设备应用列表：只隐藏行，不动条目，勾选状态原样保留
+void Dialog::applyAppListFilter()
+{
+    if (!m_deviceAppList) {
+        return;
+    }
+    const QString keyword = m_appSearchEdit ? m_appSearchEdit->text().trimmed() : QString();
+    for (int i = 0; i < m_deviceAppList->count(); ++i) {
+        QListWidgetItem *item = m_deviceAppList->item(i);
+        if (keyword.isEmpty()) {
+            m_deviceAppList->setRowHidden(i, false);
+            continue;
+        }
+        // 包名存于 UserRole（与显示文本一致），显示文本也参与匹配以便日后带应用名
+        const QString pkg = item->data(Qt::UserRole).toString();
+        const bool hit = pkg.contains(keyword, Qt::CaseInsensitive)
+                || item->text().contains(keyword, Qt::CaseInsensitive);
+        m_deviceAppList->setRowHidden(i, !hit);
+    }
+}
+
+// 设备切换/列表重建时清空搜索词，恢复完整列表
+void Dialog::clearAppSearch()
+{
+    if (m_appSearchEdit && !m_appSearchEdit->text().isEmpty()) {
+        m_appSearchEdit->clear(); // textChanged 会触发 applyAppListFilter
+    } else {
+        applyAppListFilter();
+    }
 }
 
 // 直接执行一条 adb 命令并带回完整输出（阻塞短命令：pm list 之类）
@@ -3000,6 +3051,7 @@ void Dialog::on_serialBox_currentIndexChanged(const QString &arg1)
         if (m_appTargetUserBox) {
             m_appTargetUserBox->clear();
         }
+        clearAppSearch(); // 搜索词属于旧设备的列表，一并清掉
         m_appManageSerial.clear();
         if (!m_appManageBusy) {
             setAppManageBusy(false);

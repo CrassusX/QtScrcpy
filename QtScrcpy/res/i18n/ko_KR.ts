@@ -44,308 +44,313 @@
         <translation>여기에 숨겨져 있어요!</translation>
     </message>
     <message>
-        <location filename="../../ui/dialog.cpp" line="1645"/>
+        <location filename="../../ui/dialog.cpp" line="1680"/>
         <source>Target device:</source>
         <translation>대상 기기:</translation>
     </message>
     <message>
-        <location filename="../../ui/dialog.cpp" line="1647"/>
+        <location filename="../../ui/dialog.cpp" line="1682"/>
         <source>Install and uninstall operate on this device.</source>
         <translation>설치 및 제거는 이 기기에 적용됩니다.</translation>
     </message>
     <message>
-        <location filename="../../ui/dialog.cpp" line="1652"/>
+        <location filename="../../ui/dialog.cpp" line="1687"/>
         <source>Batch install (APK)</source>
         <translation>일괄 설치 (APK)</translation>
     </message>
     <message>
-        <location filename="../../ui/dialog.cpp" line="1654"/>
+        <location filename="../../ui/dialog.cpp" line="1689"/>
         <source>Checked APKs are force-installed (adb install -r). If the overwrite is rejected because of a signature conflict (debug vs. release), the old app is uninstalled and the APK reinstalled automatically.</source>
         <translation>선택한 APK 는 adb install -r 로 강제 덮어쓰기 설치됩니다. 서명 불일치(debug 버전과 정식 버전 상호 덮어쓰기)로 거부되면 기존 앱을 제거한 뒤 다시 설치합니다.</translation>
     </message>
     <message>
-        <location filename="../../ui/dialog.cpp" line="1666"/>
+        <location filename="../../ui/dialog.cpp" line="1701"/>
         <source>Add APK...</source>
         <translation>APK 추가...</translation>
     </message>
     <message>
-        <location filename="../../ui/dialog.cpp" line="1667"/>
+        <location filename="../../ui/dialog.cpp" line="1702"/>
         <source>Clear</source>
         <translation>지우기</translation>
     </message>
     <message>
-        <location filename="../../ui/dialog.cpp" line="1668"/>
+        <location filename="../../ui/dialog.cpp" line="1703"/>
         <source>Install (0)</source>
         <translation>설치 (0)</translation>
     </message>
     <message>
-        <location filename="../../ui/dialog.cpp" line="1677"/>
+        <location filename="../../ui/dialog.cpp" line="1712"/>
         <source>Uninstall apps</source>
         <translation>앱 제거</translation>
     </message>
     <message>
-        <location filename="../../ui/dialog.cpp" line="1680"/>
+        <location filename="../../ui/dialog.cpp" line="1715"/>
         <source>User:</source>
         <translation>사용자:</translation>
     </message>
     <message>
-        <location filename="../../ui/dialog.cpp" line="1682"/>
+        <location filename="../../ui/dialog.cpp" line="1717"/>
         <source>Android user the apps are uninstalled from.</source>
         <translation>선택한 앱을 제거할 Android 사용자입니다.</translation>
     </message>
     <message>
-        <location filename="../../ui/dialog.cpp" line="1684"/>
+        <location filename="../../ui/dialog.cpp" line="1719"/>
         <source>Refresh</source>
         <translation>새로고침</translation>
     </message>
     <message>
-        <location filename="../../ui/dialog.cpp" line="1693"/>
+        <location filename="../../ui/dialog.cpp" line="1725"/>
+        <source>Search package...</source>
+        <translation>패키지 검색…</translation>
+    </message>
+    <message>
+        <location filename="../../ui/dialog.cpp" line="1735"/>
         <source>Select all</source>
         <translation>모두 선택</translation>
     </message>
     <message>
-        <location filename="../../ui/dialog.cpp" line="1694"/>
+        <location filename="../../ui/dialog.cpp" line="1736"/>
         <source>Uninstall (0)</source>
         <translation>제거 (0)</translation>
     </message>
     <message>
-        <location filename="../../ui/dialog.cpp" line="1708"/>
-        <location filename="../../ui/dialog.cpp" line="1732"/>
+        <location filename="../../ui/dialog.cpp" line="1750"/>
+        <location filename="../../ui/dialog.cpp" line="1774"/>
         <source>Ready</source>
         <translation>준비됨</translation>
     </message>
     <message>
-        <location filename="../../ui/dialog.cpp" line="1715"/>
+        <location filename="../../ui/dialog.cpp" line="1757"/>
         <source>Operation log</source>
         <translation>작업 로그</translation>
     </message>
     <message>
-        <location filename="../../ui/dialog.cpp" line="1719"/>
+        <location filename="../../ui/dialog.cpp" line="1761"/>
         <source>Select APK files</source>
         <translation>APK 파일 선택</translation>
     </message>
     <message>
-        <location filename="../../ui/dialog.cpp" line="1720"/>
+        <location filename="../../ui/dialog.cpp" line="1762"/>
         <source>Android packages (*.apk)</source>
         <translation>Android 패키지 (*.apk)</translation>
     </message>
     <message>
-        <location filename="../../ui/dialog.cpp" line="1848"/>
+        <location filename="../../ui/dialog.cpp" line="1875"/>
         <source>Install (%1)</source>
         <translation>설치 (%1)</translation>
     </message>
     <message>
-        <location filename="../../ui/dialog.cpp" line="1852"/>
+        <location filename="../../ui/dialog.cpp" line="1879"/>
         <source>Uninstall (%1)</source>
         <translation>제거 (%1)</translation>
     </message>
     <message>
-        <location filename="../../ui/dialog.cpp" line="1998"/>
-        <location filename="../../ui/dialog.cpp" line="2300"/>
-        <location filename="../../ui/dialog.cpp" line="2420"/>
+        <location filename="../../ui/dialog.cpp" line="2025"/>
+        <location filename="../../ui/dialog.cpp" line="2327"/>
+        <location filename="../../ui/dialog.cpp" line="2483"/>
         <source>No device selected</source>
         <translation>선택된 장치가 없습니다</translation>
     </message>
     <message>
-        <location filename="../../ui/dialog.cpp" line="2021"/>
+        <location filename="../../ui/dialog.cpp" line="2048"/>
         <source>Installing %1 APK(s)...</source>
         <translation>APK %1개 설치 중...</translation>
     </message>
     <message>
-        <location filename="../../ui/dialog.cpp" line="2028"/>
+        <location filename="../../ui/dialog.cpp" line="2055"/>
         <source>Install finished: %1 succeeded, %2 failed</source>
         <translation>설치 완료: 성공 %1개, 실패 %2개</translation>
     </message>
     <message>
-        <location filename="../../ui/dialog.cpp" line="2037"/>
+        <location filename="../../ui/dialog.cpp" line="2064"/>
         <source>installing...</source>
         <translation>설치 중...</translation>
     </message>
     <message>
-        <location filename="../../ui/dialog.cpp" line="2048"/>
-        <location filename="../../ui/dialog.cpp" line="2159"/>
-        <location filename="../../ui/dialog.cpp" line="2227"/>
-        <location filename="../../ui/dialog.cpp" line="2470"/>
+        <location filename="../../ui/dialog.cpp" line="2075"/>
+        <location filename="../../ui/dialog.cpp" line="2186"/>
+        <location filename="../../ui/dialog.cpp" line="2254"/>
+        <location filename="../../ui/dialog.cpp" line="2533"/>
         <source>failed: adb not found</source>
         <translation>실패: adb 를 찾을 수 없음</translation>
     </message>
     <message>
-        <location filename="../../ui/dialog.cpp" line="2094"/>
-        <location filename="../../ui/dialog.cpp" line="2248"/>
+        <location filename="../../ui/dialog.cpp" line="2121"/>
+        <location filename="../../ui/dialog.cpp" line="2275"/>
         <source>installed</source>
         <translation>설치됨</translation>
     </message>
     <message>
-        <location filename="../../ui/dialog.cpp" line="2106"/>
+        <location filename="../../ui/dialog.cpp" line="2133"/>
         <source>Signature conflict: uninstalling %1 and installing again</source>
         <translation>서명 불일치: %1 제거 후 다시 설치</translation>
     </message>
     <message>
-        <location filename="../../ui/dialog.cpp" line="2107"/>
+        <location filename="../../ui/dialog.cpp" line="2134"/>
         <source>signature conflict, reinstalling...</source>
         <translation>서명 불일치, 다시 설치 중...</translation>
     </message>
     <message>
-        <location filename="../../ui/dialog.cpp" line="2122"/>
+        <location filename="../../ui/dialog.cpp" line="2149"/>
         <source>retrying with -t -d...</source>
         <translation>-t -d 로 재시도 중...</translation>
     </message>
     <message>
-        <location filename="../../ui/dialog.cpp" line="2127"/>
+        <location filename="../../ui/dialog.cpp" line="2154"/>
         <source>retrying with -d...</source>
         <translation>-d 로 재시도 중...</translation>
     </message>
     <message>
-        <location filename="../../ui/dialog.cpp" line="2132"/>
+        <location filename="../../ui/dialog.cpp" line="2159"/>
         <source>retrying with -t...</source>
         <translation>-t 로 재시도 중...</translation>
     </message>
     <message>
-        <location filename="../../ui/dialog.cpp" line="2141"/>
-        <location filename="../../ui/dialog.cpp" line="2202"/>
-        <location filename="../../ui/dialog.cpp" line="2251"/>
-        <location filename="../../ui/dialog.cpp" line="2516"/>
+        <location filename="../../ui/dialog.cpp" line="2168"/>
+        <location filename="../../ui/dialog.cpp" line="2229"/>
+        <location filename="../../ui/dialog.cpp" line="2278"/>
+        <location filename="../../ui/dialog.cpp" line="2579"/>
         <source>failed: %1</source>
         <translation>실패: %1</translation>
     </message>
     <message>
-        <location filename="../../ui/dialog.cpp" line="2142"/>
+        <location filename="../../ui/dialog.cpp" line="2169"/>
         <source>Install failed: %1 - %2</source>
         <translation>설치 실패: %1 - %2</translation>
     </message>
     <message>
-        <location filename="../../ui/dialog.cpp" line="2186"/>
+        <location filename="../../ui/dialog.cpp" line="2213"/>
         <source>reinstalling...</source>
         <translation>다시 설치 중...</translation>
     </message>
     <message>
-        <location filename="../../ui/dialog.cpp" line="2187"/>
+        <location filename="../../ui/dialog.cpp" line="2214"/>
         <source>Reinstalling %1</source>
         <translation>%1 다시 설치 중</translation>
     </message>
     <message>
-        <location filename="../../ui/dialog.cpp" line="2203"/>
+        <location filename="../../ui/dialog.cpp" line="2230"/>
         <source>Install failed: could not uninstall %1: %2</source>
         <translation>설치 실패: %1 제거할 수 없음: %2</translation>
     </message>
     <message>
-        <location filename="../../ui/dialog.cpp" line="2212"/>
-        <location filename="../../ui/dialog.cpp" line="2261"/>
-        <location filename="../../ui/dialog.cpp" line="2530"/>
+        <location filename="../../ui/dialog.cpp" line="2239"/>
+        <location filename="../../ui/dialog.cpp" line="2288"/>
+        <location filename="../../ui/dialog.cpp" line="2593"/>
         <source>failed: cannot run adb</source>
         <translation>실패: adb 실행 불가</translation>
     </message>
     <message>
-        <location filename="../../ui/dialog.cpp" line="2305"/>
-        <location filename="../../ui/dialog.cpp" line="3121"/>
-        <location filename="../../ui/dialog.cpp" line="3188"/>
+        <location filename="../../ui/dialog.cpp" line="2332"/>
+        <location filename="../../ui/dialog.cpp" line="3185"/>
+        <location filename="../../ui/dialog.cpp" line="3252"/>
         <source>adb not found</source>
         <translation>adb를 찾을 수 없음</translation>
     </message>
     <message>
-        <location filename="../../ui/dialog.cpp" line="2311"/>
+        <location filename="../../ui/dialog.cpp" line="2338"/>
         <source>Refreshing app list...</source>
         <translation>앱 목록 새로고침 중...</translation>
     </message>
     <message>
-        <location filename="../../ui/dialog.cpp" line="2327"/>
+        <location filename="../../ui/dialog.cpp" line="2354"/>
         <source> (current)</source>
         <translation> (현재)</translation>
     </message>
     <message>
-        <location filename="../../ui/dialog.cpp" line="2364"/>
+        <location filename="../../ui/dialog.cpp" line="2391"/>
         <source>Failed to list device apps</source>
         <translation>장치 앱 목록을 가져오지 못했습니다</translation>
     </message>
     <message>
-        <location filename="../../ui/dialog.cpp" line="2378"/>
+        <location filename="../../ui/dialog.cpp" line="2405"/>
         <source>Loaded %1 app(s) for user %2</source>
         <translation>사용자 %2의 앱 %1개를 불러왔습니다</translation>
     </message>
     <message>
-        <location filename="../../ui/dialog.cpp" line="2443"/>
+        <location filename="../../ui/dialog.cpp" line="2506"/>
         <source>Uninstalling %1 app(s)...</source>
         <translation>앱 %1개 제거 중...</translation>
     </message>
     <message>
-        <location filename="../../ui/dialog.cpp" line="2450"/>
+        <location filename="../../ui/dialog.cpp" line="2513"/>
         <source>Uninstall finished: %1 succeeded, %2 failed</source>
         <translation>제거 완료: 성공 %1개, 실패 %2개</translation>
     </message>
     <message>
-        <location filename="../../ui/dialog.cpp" line="2458"/>
+        <location filename="../../ui/dialog.cpp" line="2521"/>
         <source>uninstalling...</source>
         <translation>제거 중...</translation>
     </message>
     <message>
-        <location filename="../../ui/dialog.cpp" line="2500"/>
+        <location filename="../../ui/dialog.cpp" line="2563"/>
         <source>uninstalled</source>
         <translation>제거됨</translation>
     </message>
     <message>
-        <location filename="../../ui/dialog.cpp" line="2508"/>
+        <location filename="../../ui/dialog.cpp" line="2571"/>
         <source>  retry uninstall without --user: %1</source>
         <translation>  --user 없이 제거 재시도: %1</translation>
     </message>
     <message>
-        <location filename="../../ui/dialog.cpp" line="2517"/>
+        <location filename="../../ui/dialog.cpp" line="2580"/>
         <source>Uninstall failed: %1 - %2</source>
         <translation>제거 실패: %1 - %2</translation>
     </message>
     <message>
-        <location filename="../../ui/dialog.cpp" line="2783"/>
+        <location filename="../../ui/dialog.cpp" line="2846"/>
         <source>select path</source>
         <translation>경로 선택</translation>
     </message>
     <message>
-        <location filename="../../ui/dialog.cpp" line="2995"/>
+        <location filename="../../ui/dialog.cpp" line="3059"/>
         <source>Hit Refresh to list device apps</source>
         <translation>&quot;새로고침&quot;을 눌러 장치 앱 목록을 가져오세요</translation>
     </message>
     <message>
-        <location filename="../../ui/dialog.cpp" line="3059"/>
-        <location filename="../../ui/dialog.cpp" line="3089"/>
+        <location filename="../../ui/dialog.cpp" line="3123"/>
+        <location filename="../../ui/dialog.cpp" line="3153"/>
         <source>adb server: checking</source>
         <translation>adb 서버: 확인 중</translation>
     </message>
     <message>
-        <location filename="../../ui/dialog.cpp" line="3076"/>
+        <location filename="../../ui/dialog.cpp" line="3140"/>
         <source>adb server: running</source>
         <translation>adb 서버: 실행 중</translation>
     </message>
     <message>
-        <location filename="../../ui/dialog.cpp" line="3080"/>
+        <location filename="../../ui/dialog.cpp" line="3144"/>
         <source>adb server: hung</source>
         <translation>adb 서버: 응답 없음</translation>
     </message>
     <message>
-        <location filename="../../ui/dialog.cpp" line="3084"/>
+        <location filename="../../ui/dialog.cpp" line="3148"/>
         <source>adb server: not running</source>
         <translation>adb 서버: 중지됨</translation>
     </message>
     <message>
-        <location filename="../../ui/dialog.cpp" line="3145"/>
+        <location filename="../../ui/dialog.cpp" line="3209"/>
         <source>server not responding</source>
         <translation>서버 응답 없음</translation>
     </message>
     <message>
-        <location filename="../../ui/dialog.cpp" line="3150"/>
+        <location filename="../../ui/dialog.cpp" line="3214"/>
         <source>cannot connect to daemon</source>
         <translation>adb 데몬에 연결할 수 없음</translation>
     </message>
     <message>
-        <location filename="../../ui/dialog.cpp" line="3154"/>
+        <location filename="../../ui/dialog.cpp" line="3218"/>
         <source>No route to host</source>
         <translation>호스트에 연결할 수 없음</translation>
     </message>
     <message>
-        <location filename="../../ui/dialog.cpp" line="3177"/>
+        <location filename="../../ui/dialog.cpp" line="3241"/>
         <source>wireless devices lost</source>
         <translation>무선 장치 모두 끊김</translation>
     </message>
     <message>
-        <location filename="../../ui/dialog.cpp" line="3373"/>
-        <location filename="../../ui/dialog.cpp" line="3416"/>
+        <location filename="../../ui/dialog.cpp" line="3437"/>
+        <location filename="../../ui/dialog.cpp" line="3480"/>
         <source>Clear History</source>
         <translation>기록 지우기</translation>
     </message>
@@ -361,13 +366,13 @@
     </message>
     <message>
         <location filename="../../ui/dialog.cpp" line="419"/>
-        <location filename="../../ui/dialog.cpp" line="1485"/>
+        <location filename="../../ui/dialog.cpp" line="1520"/>
         <source>back</source>
         <translation>후면</translation>
     </message>
     <message>
         <location filename="../../ui/dialog.cpp" line="420"/>
-        <location filename="../../ui/dialog.cpp" line="1486"/>
+        <location filename="../../ui/dialog.cpp" line="1521"/>
         <source>front</source>
         <translation>전면</translation>
     </message>
@@ -463,9 +468,9 @@
     </message>
     <message>
         <location filename="../../ui/dialog.cpp" line="580"/>
-        <location filename="../../ui/dialog.cpp" line="1470"/>
-        <location filename="../../ui/dialog.cpp" line="1511"/>
-        <location filename="../../ui/dialog.cpp" line="1536"/>
+        <location filename="../../ui/dialog.cpp" line="1505"/>
+        <location filename="../../ui/dialog.cpp" line="1546"/>
+        <location filename="../../ui/dialog.cpp" line="1571"/>
         <source>refresh</source>
         <translation>새로 고침</translation>
     </message>
@@ -611,80 +616,80 @@
         <translation>디렉터리를 열지 못했습니다</translation>
     </message>
     <message>
-        <location filename="../../ui/dialog.cpp" line="1241"/>
+        <location filename="../../ui/dialog.cpp" line="1276"/>
         <source>Disconnect this device</source>
         <translation>이 장치 연결 해제</translation>
     </message>
     <message>
-        <location filename="../../ui/dialog.cpp" line="1383"/>
+        <location filename="../../ui/dialog.cpp" line="1418"/>
         <source>invalid display ID</source>
         <translation>잘못된 디스플레이 ID</translation>
     </message>
     <message>
-        <location filename="../../ui/dialog.cpp" line="1409"/>
+        <location filename="../../ui/dialog.cpp" line="1444"/>
         <source>flex display requires video, a new virtual display, and no crop</source>
         <translation>유연한 디스플레이에는 비디오, 새 가상 디스플레이 및 자르기 없음이 필요합니다</translation>
     </message>
     <message>
-        <location filename="../../ui/dialog.cpp" line="1429"/>
+        <location filename="../../ui/dialog.cpp" line="1464"/>
         <source>camera preview requires Android 12 or later</source>
         <translation>카메라 미리보기에는 Android 12 이상이 필요합니다</translation>
     </message>
     <message>
-        <location filename="../../ui/dialog.cpp" line="1430"/>
+        <location filename="../../ui/dialog.cpp" line="1465"/>
         <source>virtual display requires Android 10 or later</source>
         <translation>가상 디스플레이에는 Android 10 이상이 필요합니다</translation>
     </message>
     <message>
-        <location filename="../../ui/dialog.cpp" line="1436"/>
+        <location filename="../../ui/dialog.cpp" line="1471"/>
         <source>could not verify Android version for camera preview</source>
         <translation>카메라 미리보기용 Android 버전을 확인할 수 없습니다</translation>
     </message>
     <message>
-        <location filename="../../ui/dialog.cpp" line="1447"/>
-        <location filename="../../ui/dialog.cpp" line="1524"/>
+        <location filename="../../ui/dialog.cpp" line="1482"/>
+        <location filename="../../ui/dialog.cpp" line="1559"/>
         <source>no device</source>
         <translation>기기가 없습니다</translation>
     </message>
     <message>
-        <location filename="../../ui/dialog.cpp" line="1451"/>
+        <location filename="../../ui/dialog.cpp" line="1486"/>
         <source>stop preview first</source>
         <translation>먼저 미리 보기를 중지하세요</translation>
     </message>
     <message>
-        <location filename="../../ui/dialog.cpp" line="1474"/>
-        <location filename="../../ui/dialog.cpp" line="1513"/>
+        <location filename="../../ui/dialog.cpp" line="1509"/>
+        <location filename="../../ui/dialog.cpp" line="1548"/>
         <source>camera refresh failed</source>
         <translation>카메라 새로 고침에 실패했습니다</translation>
     </message>
     <message>
-        <location filename="../../ui/dialog.cpp" line="1498"/>
+        <location filename="../../ui/dialog.cpp" line="1533"/>
         <source>camera refreshed</source>
         <translation>카메라를 새로 고쳤습니다</translation>
     </message>
     <message>
-        <location filename="../../ui/dialog.cpp" line="1498"/>
+        <location filename="../../ui/dialog.cpp" line="1533"/>
         <source>no camera</source>
         <translation>카메라 없음</translation>
     </message>
     <message>
-        <location filename="../../ui/dialog.cpp" line="1528"/>
+        <location filename="../../ui/dialog.cpp" line="1563"/>
         <source>stop server first</source>
         <translation>먼저 서버를 중지하세요</translation>
     </message>
     <message>
-        <location filename="../../ui/dialog.cpp" line="1555"/>
-        <location filename="../../ui/dialog.cpp" line="1600"/>
+        <location filename="../../ui/dialog.cpp" line="1590"/>
+        <location filename="../../ui/dialog.cpp" line="1635"/>
         <source>app refresh failed</source>
         <translation>앱 새로 고침에 실패했습니다</translation>
     </message>
     <message>
-        <location filename="../../ui/dialog.cpp" line="1586"/>
+        <location filename="../../ui/dialog.cpp" line="1621"/>
         <source>apps refreshed</source>
         <translation>앱을 새로 고쳤습니다</translation>
     </message>
     <message>
-        <location filename="../../ui/dialog.cpp" line="1586"/>
+        <location filename="../../ui/dialog.cpp" line="1621"/>
         <source>no launchable app</source>
         <translation>실행 가능한 앱이 없습니다</translation>
     </message>

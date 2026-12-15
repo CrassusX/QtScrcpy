@@ -44,308 +44,313 @@
         <translation>安卓录屏程序隐藏在这！</translation>
     </message>
     <message>
-        <location filename="../../ui/dialog.cpp" line="1645"/>
+        <location filename="../../ui/dialog.cpp" line="1680"/>
         <source>Target device:</source>
         <translation>目标设备：</translation>
     </message>
     <message>
-        <location filename="../../ui/dialog.cpp" line="1647"/>
+        <location filename="../../ui/dialog.cpp" line="1682"/>
         <source>Install and uninstall operate on this device.</source>
         <translation>安装与卸载都作用在这台设备上。</translation>
     </message>
     <message>
-        <location filename="../../ui/dialog.cpp" line="1652"/>
+        <location filename="../../ui/dialog.cpp" line="1687"/>
         <source>Batch install (APK)</source>
         <translation>批量安装（APK）</translation>
     </message>
     <message>
-        <location filename="../../ui/dialog.cpp" line="1654"/>
+        <location filename="../../ui/dialog.cpp" line="1689"/>
         <source>Checked APKs are force-installed (adb install -r). If the overwrite is rejected because of a signature conflict (debug vs. release), the old app is uninstalled and the APK reinstalled automatically.</source>
         <translation>勾选的 APK 使用 adb install -r 强制覆盖安装；若因签名不一致（debug 与正式版互相覆盖）被拒绝，会自动卸载旧版后重新安装。</translation>
     </message>
     <message>
-        <location filename="../../ui/dialog.cpp" line="1666"/>
+        <location filename="../../ui/dialog.cpp" line="1701"/>
         <source>Add APK...</source>
         <translation>添加 APK...</translation>
     </message>
     <message>
-        <location filename="../../ui/dialog.cpp" line="1667"/>
+        <location filename="../../ui/dialog.cpp" line="1702"/>
         <source>Clear</source>
         <translation>清空</translation>
     </message>
     <message>
-        <location filename="../../ui/dialog.cpp" line="1668"/>
+        <location filename="../../ui/dialog.cpp" line="1703"/>
         <source>Install (0)</source>
         <translation>安装 (0)</translation>
     </message>
     <message>
-        <location filename="../../ui/dialog.cpp" line="1677"/>
+        <location filename="../../ui/dialog.cpp" line="1712"/>
         <source>Uninstall apps</source>
         <translation>卸载应用</translation>
     </message>
     <message>
-        <location filename="../../ui/dialog.cpp" line="1680"/>
+        <location filename="../../ui/dialog.cpp" line="1715"/>
         <source>User:</source>
         <translation>用户：</translation>
     </message>
     <message>
-        <location filename="../../ui/dialog.cpp" line="1682"/>
+        <location filename="../../ui/dialog.cpp" line="1717"/>
         <source>Android user the apps are uninstalled from.</source>
         <translation>从该 Android 用户下卸载所选应用。</translation>
     </message>
     <message>
-        <location filename="../../ui/dialog.cpp" line="1684"/>
+        <location filename="../../ui/dialog.cpp" line="1719"/>
         <source>Refresh</source>
         <translation>刷新</translation>
     </message>
     <message>
-        <location filename="../../ui/dialog.cpp" line="1693"/>
+        <location filename="../../ui/dialog.cpp" line="1725"/>
+        <source>Search package...</source>
+        <translation>搜索包名…</translation>
+    </message>
+    <message>
+        <location filename="../../ui/dialog.cpp" line="1735"/>
         <source>Select all</source>
         <translation>全选</translation>
     </message>
     <message>
-        <location filename="../../ui/dialog.cpp" line="1694"/>
+        <location filename="../../ui/dialog.cpp" line="1736"/>
         <source>Uninstall (0)</source>
         <translation>卸载 (0)</translation>
     </message>
     <message>
-        <location filename="../../ui/dialog.cpp" line="1708"/>
-        <location filename="../../ui/dialog.cpp" line="1732"/>
+        <location filename="../../ui/dialog.cpp" line="1750"/>
+        <location filename="../../ui/dialog.cpp" line="1774"/>
         <source>Ready</source>
         <translation>就绪</translation>
     </message>
     <message>
-        <location filename="../../ui/dialog.cpp" line="1715"/>
+        <location filename="../../ui/dialog.cpp" line="1757"/>
         <source>Operation log</source>
         <translation>操作日志</translation>
     </message>
     <message>
-        <location filename="../../ui/dialog.cpp" line="1719"/>
+        <location filename="../../ui/dialog.cpp" line="1761"/>
         <source>Select APK files</source>
         <translation>选择 APK 文件</translation>
     </message>
     <message>
-        <location filename="../../ui/dialog.cpp" line="1720"/>
+        <location filename="../../ui/dialog.cpp" line="1762"/>
         <source>Android packages (*.apk)</source>
         <translation>Android 安装包 (*.apk)</translation>
     </message>
     <message>
-        <location filename="../../ui/dialog.cpp" line="1848"/>
+        <location filename="../../ui/dialog.cpp" line="1875"/>
         <source>Install (%1)</source>
         <translation>安装 (%1)</translation>
     </message>
     <message>
-        <location filename="../../ui/dialog.cpp" line="1852"/>
+        <location filename="../../ui/dialog.cpp" line="1879"/>
         <source>Uninstall (%1)</source>
         <translation>卸载 (%1)</translation>
     </message>
     <message>
-        <location filename="../../ui/dialog.cpp" line="1998"/>
-        <location filename="../../ui/dialog.cpp" line="2300"/>
-        <location filename="../../ui/dialog.cpp" line="2420"/>
+        <location filename="../../ui/dialog.cpp" line="2025"/>
+        <location filename="../../ui/dialog.cpp" line="2327"/>
+        <location filename="../../ui/dialog.cpp" line="2483"/>
         <source>No device selected</source>
         <translation>未选择设备</translation>
     </message>
     <message>
-        <location filename="../../ui/dialog.cpp" line="2021"/>
+        <location filename="../../ui/dialog.cpp" line="2048"/>
         <source>Installing %1 APK(s)...</source>
         <translation>正在安装 %1 个 APK...</translation>
     </message>
     <message>
-        <location filename="../../ui/dialog.cpp" line="2028"/>
+        <location filename="../../ui/dialog.cpp" line="2055"/>
         <source>Install finished: %1 succeeded, %2 failed</source>
         <translation>安装结束：成功 %1 个，失败 %2 个</translation>
     </message>
     <message>
-        <location filename="../../ui/dialog.cpp" line="2037"/>
+        <location filename="../../ui/dialog.cpp" line="2064"/>
         <source>installing...</source>
         <translation>安装中...</translation>
     </message>
     <message>
-        <location filename="../../ui/dialog.cpp" line="2048"/>
-        <location filename="../../ui/dialog.cpp" line="2159"/>
-        <location filename="../../ui/dialog.cpp" line="2227"/>
-        <location filename="../../ui/dialog.cpp" line="2470"/>
+        <location filename="../../ui/dialog.cpp" line="2075"/>
+        <location filename="../../ui/dialog.cpp" line="2186"/>
+        <location filename="../../ui/dialog.cpp" line="2254"/>
+        <location filename="../../ui/dialog.cpp" line="2533"/>
         <source>failed: adb not found</source>
         <translation>失败：未找到 adb</translation>
     </message>
     <message>
-        <location filename="../../ui/dialog.cpp" line="2094"/>
-        <location filename="../../ui/dialog.cpp" line="2248"/>
+        <location filename="../../ui/dialog.cpp" line="2121"/>
+        <location filename="../../ui/dialog.cpp" line="2275"/>
         <source>installed</source>
         <translation>已安装</translation>
     </message>
     <message>
-        <location filename="../../ui/dialog.cpp" line="2106"/>
+        <location filename="../../ui/dialog.cpp" line="2133"/>
         <source>Signature conflict: uninstalling %1 and installing again</source>
         <translation>签名不一致：卸载 %1 后重新安装</translation>
     </message>
     <message>
-        <location filename="../../ui/dialog.cpp" line="2107"/>
+        <location filename="../../ui/dialog.cpp" line="2134"/>
         <source>signature conflict, reinstalling...</source>
         <translation>签名不一致，重新安装中...</translation>
     </message>
     <message>
-        <location filename="../../ui/dialog.cpp" line="2122"/>
+        <location filename="../../ui/dialog.cpp" line="2149"/>
         <source>retrying with -t -d...</source>
         <translation>以 -t -d 重试...</translation>
     </message>
     <message>
-        <location filename="../../ui/dialog.cpp" line="2127"/>
+        <location filename="../../ui/dialog.cpp" line="2154"/>
         <source>retrying with -d...</source>
         <translation>以 -d 重试...</translation>
     </message>
     <message>
-        <location filename="../../ui/dialog.cpp" line="2132"/>
+        <location filename="../../ui/dialog.cpp" line="2159"/>
         <source>retrying with -t...</source>
         <translation>以 -t 重试...</translation>
     </message>
     <message>
-        <location filename="../../ui/dialog.cpp" line="2141"/>
-        <location filename="../../ui/dialog.cpp" line="2202"/>
-        <location filename="../../ui/dialog.cpp" line="2251"/>
-        <location filename="../../ui/dialog.cpp" line="2516"/>
+        <location filename="../../ui/dialog.cpp" line="2168"/>
+        <location filename="../../ui/dialog.cpp" line="2229"/>
+        <location filename="../../ui/dialog.cpp" line="2278"/>
+        <location filename="../../ui/dialog.cpp" line="2579"/>
         <source>failed: %1</source>
         <translation>失败：%1</translation>
     </message>
     <message>
-        <location filename="../../ui/dialog.cpp" line="2142"/>
+        <location filename="../../ui/dialog.cpp" line="2169"/>
         <source>Install failed: %1 - %2</source>
         <translation>安装失败：%1 - %2</translation>
     </message>
     <message>
-        <location filename="../../ui/dialog.cpp" line="2186"/>
+        <location filename="../../ui/dialog.cpp" line="2213"/>
         <source>reinstalling...</source>
         <translation>重新安装中...</translation>
     </message>
     <message>
-        <location filename="../../ui/dialog.cpp" line="2187"/>
+        <location filename="../../ui/dialog.cpp" line="2214"/>
         <source>Reinstalling %1</source>
         <translation>正在重新安装 %1</translation>
     </message>
     <message>
-        <location filename="../../ui/dialog.cpp" line="2203"/>
+        <location filename="../../ui/dialog.cpp" line="2230"/>
         <source>Install failed: could not uninstall %1: %2</source>
         <translation>安装失败：无法卸载 %1：%2</translation>
     </message>
     <message>
-        <location filename="../../ui/dialog.cpp" line="2212"/>
-        <location filename="../../ui/dialog.cpp" line="2261"/>
-        <location filename="../../ui/dialog.cpp" line="2530"/>
+        <location filename="../../ui/dialog.cpp" line="2239"/>
+        <location filename="../../ui/dialog.cpp" line="2288"/>
+        <location filename="../../ui/dialog.cpp" line="2593"/>
         <source>failed: cannot run adb</source>
         <translation>失败：无法执行 adb</translation>
     </message>
     <message>
-        <location filename="../../ui/dialog.cpp" line="2305"/>
-        <location filename="../../ui/dialog.cpp" line="3121"/>
-        <location filename="../../ui/dialog.cpp" line="3188"/>
+        <location filename="../../ui/dialog.cpp" line="2332"/>
+        <location filename="../../ui/dialog.cpp" line="3185"/>
+        <location filename="../../ui/dialog.cpp" line="3252"/>
         <source>adb not found</source>
         <translation>未找到 adb</translation>
     </message>
     <message>
-        <location filename="../../ui/dialog.cpp" line="2311"/>
+        <location filename="../../ui/dialog.cpp" line="2338"/>
         <source>Refreshing app list...</source>
         <translation>正在刷新应用列表...</translation>
     </message>
     <message>
-        <location filename="../../ui/dialog.cpp" line="2327"/>
+        <location filename="../../ui/dialog.cpp" line="2354"/>
         <source> (current)</source>
         <translation>（当前）</translation>
     </message>
     <message>
-        <location filename="../../ui/dialog.cpp" line="2364"/>
+        <location filename="../../ui/dialog.cpp" line="2391"/>
         <source>Failed to list device apps</source>
         <translation>获取设备应用列表失败</translation>
     </message>
     <message>
-        <location filename="../../ui/dialog.cpp" line="2378"/>
+        <location filename="../../ui/dialog.cpp" line="2405"/>
         <source>Loaded %1 app(s) for user %2</source>
         <translation>已加载用户 %2 的 %1 个应用</translation>
     </message>
     <message>
-        <location filename="../../ui/dialog.cpp" line="2443"/>
+        <location filename="../../ui/dialog.cpp" line="2506"/>
         <source>Uninstalling %1 app(s)...</source>
         <translation>正在卸载 %1 个应用...</translation>
     </message>
     <message>
-        <location filename="../../ui/dialog.cpp" line="2450"/>
+        <location filename="../../ui/dialog.cpp" line="2513"/>
         <source>Uninstall finished: %1 succeeded, %2 failed</source>
         <translation>卸载结束：成功 %1 个，失败 %2 个</translation>
     </message>
     <message>
-        <location filename="../../ui/dialog.cpp" line="2458"/>
+        <location filename="../../ui/dialog.cpp" line="2521"/>
         <source>uninstalling...</source>
         <translation>卸载中...</translation>
     </message>
     <message>
-        <location filename="../../ui/dialog.cpp" line="2500"/>
+        <location filename="../../ui/dialog.cpp" line="2563"/>
         <source>uninstalled</source>
         <translation>已卸载</translation>
     </message>
     <message>
-        <location filename="../../ui/dialog.cpp" line="2508"/>
+        <location filename="../../ui/dialog.cpp" line="2571"/>
         <source>  retry uninstall without --user: %1</source>
         <translation>  不带 --user 重试卸载：%1</translation>
     </message>
     <message>
-        <location filename="../../ui/dialog.cpp" line="2517"/>
+        <location filename="../../ui/dialog.cpp" line="2580"/>
         <source>Uninstall failed: %1 - %2</source>
         <translation>卸载失败：%1 - %2</translation>
     </message>
     <message>
-        <location filename="../../ui/dialog.cpp" line="2783"/>
+        <location filename="../../ui/dialog.cpp" line="2846"/>
         <source>select path</source>
         <translation>选择路径</translation>
     </message>
     <message>
-        <location filename="../../ui/dialog.cpp" line="2995"/>
+        <location filename="../../ui/dialog.cpp" line="3059"/>
         <source>Hit Refresh to list device apps</source>
         <translation>点击“刷新”获取设备应用列表</translation>
     </message>
     <message>
-        <location filename="../../ui/dialog.cpp" line="3059"/>
-        <location filename="../../ui/dialog.cpp" line="3089"/>
+        <location filename="../../ui/dialog.cpp" line="3123"/>
+        <location filename="../../ui/dialog.cpp" line="3153"/>
         <source>adb server: checking</source>
         <translation>adb 服务：检测中</translation>
     </message>
     <message>
-        <location filename="../../ui/dialog.cpp" line="3076"/>
+        <location filename="../../ui/dialog.cpp" line="3140"/>
         <source>adb server: running</source>
         <translation>adb 服务：运行中</translation>
     </message>
     <message>
-        <location filename="../../ui/dialog.cpp" line="3080"/>
+        <location filename="../../ui/dialog.cpp" line="3144"/>
         <source>adb server: hung</source>
         <translation>adb 服务：假死</translation>
     </message>
     <message>
-        <location filename="../../ui/dialog.cpp" line="3084"/>
+        <location filename="../../ui/dialog.cpp" line="3148"/>
         <source>adb server: not running</source>
         <translation>adb 服务：未启动</translation>
     </message>
     <message>
-        <location filename="../../ui/dialog.cpp" line="3145"/>
+        <location filename="../../ui/dialog.cpp" line="3209"/>
         <source>server not responding</source>
         <translation>服务无响应</translation>
     </message>
     <message>
-        <location filename="../../ui/dialog.cpp" line="3150"/>
+        <location filename="../../ui/dialog.cpp" line="3214"/>
         <source>cannot connect to daemon</source>
         <translation>无法连接 adb 守护进程</translation>
     </message>
     <message>
-        <location filename="../../ui/dialog.cpp" line="3154"/>
+        <location filename="../../ui/dialog.cpp" line="3218"/>
         <source>No route to host</source>
         <translation>无法访问主机</translation>
     </message>
     <message>
-        <location filename="../../ui/dialog.cpp" line="3177"/>
+        <location filename="../../ui/dialog.cpp" line="3241"/>
         <source>wireless devices lost</source>
         <translation>无线设备全部掉线</translation>
     </message>
     <message>
-        <location filename="../../ui/dialog.cpp" line="3373"/>
-        <location filename="../../ui/dialog.cpp" line="3416"/>
+        <location filename="../../ui/dialog.cpp" line="3437"/>
+        <location filename="../../ui/dialog.cpp" line="3480"/>
         <source>Clear History</source>
         <translation>清理历史</translation>
     </message>
@@ -361,13 +366,13 @@
     </message>
     <message>
         <location filename="../../ui/dialog.cpp" line="419"/>
-        <location filename="../../ui/dialog.cpp" line="1485"/>
+        <location filename="../../ui/dialog.cpp" line="1520"/>
         <source>back</source>
         <translation>后置</translation>
     </message>
     <message>
         <location filename="../../ui/dialog.cpp" line="420"/>
-        <location filename="../../ui/dialog.cpp" line="1486"/>
+        <location filename="../../ui/dialog.cpp" line="1521"/>
         <source>front</source>
         <translation>前置</translation>
     </message>
@@ -447,88 +452,88 @@
         <translation>启动应用</translation>
     </message>
     <message>
-        <location filename="../../ui/dialog.cpp" line="1241"/>
+        <location filename="../../ui/dialog.cpp" line="1276"/>
         <source>Disconnect this device</source>
         <translation>断开该设备连接</translation>
     </message>
     <message>
-        <location filename="../../ui/dialog.cpp" line="1383"/>
+        <location filename="../../ui/dialog.cpp" line="1418"/>
         <source>invalid display ID</source>
         <translation>显示屏 ID 无效</translation>
     </message>
     <message>
-        <location filename="../../ui/dialog.cpp" line="1409"/>
+        <location filename="../../ui/dialog.cpp" line="1444"/>
         <source>flex display requires video, a new virtual display, and no crop</source>
         <translation>弹性显示要求开启视频、创建新的虚拟显示屏且不使用裁剪</translation>
     </message>
     <message>
-        <location filename="../../ui/dialog.cpp" line="1429"/>
+        <location filename="../../ui/dialog.cpp" line="1464"/>
         <source>camera preview requires Android 12 or later</source>
         <translation>相机预览需要 Android 12 或更高版本</translation>
     </message>
     <message>
-        <location filename="../../ui/dialog.cpp" line="1430"/>
+        <location filename="../../ui/dialog.cpp" line="1465"/>
         <source>virtual display requires Android 10 or later</source>
         <translation>虚拟显示屏需要 Android 10 或更高版本</translation>
     </message>
     <message>
-        <location filename="../../ui/dialog.cpp" line="1436"/>
+        <location filename="../../ui/dialog.cpp" line="1471"/>
         <source>could not verify Android version for camera preview</source>
         <translation>无法验证相机预览所需的 Android 版本</translation>
     </message>
     <message>
-        <location filename="../../ui/dialog.cpp" line="1447"/>
-        <location filename="../../ui/dialog.cpp" line="1524"/>
+        <location filename="../../ui/dialog.cpp" line="1482"/>
+        <location filename="../../ui/dialog.cpp" line="1559"/>
         <source>no device</source>
         <translation>没有设备</translation>
     </message>
     <message>
-        <location filename="../../ui/dialog.cpp" line="1451"/>
+        <location filename="../../ui/dialog.cpp" line="1486"/>
         <source>stop preview first</source>
         <translation>请先停止预览</translation>
     </message>
     <message>
         <location filename="../../ui/dialog.cpp" line="580"/>
-        <location filename="../../ui/dialog.cpp" line="1470"/>
-        <location filename="../../ui/dialog.cpp" line="1511"/>
-        <location filename="../../ui/dialog.cpp" line="1536"/>
+        <location filename="../../ui/dialog.cpp" line="1505"/>
+        <location filename="../../ui/dialog.cpp" line="1546"/>
+        <location filename="../../ui/dialog.cpp" line="1571"/>
         <source>refresh</source>
         <translation>刷新</translation>
     </message>
     <message>
-        <location filename="../../ui/dialog.cpp" line="1474"/>
-        <location filename="../../ui/dialog.cpp" line="1513"/>
+        <location filename="../../ui/dialog.cpp" line="1509"/>
+        <location filename="../../ui/dialog.cpp" line="1548"/>
         <source>camera refresh failed</source>
         <translation>相机刷新失败</translation>
     </message>
     <message>
-        <location filename="../../ui/dialog.cpp" line="1498"/>
+        <location filename="../../ui/dialog.cpp" line="1533"/>
         <source>camera refreshed</source>
         <translation>相机已刷新</translation>
     </message>
     <message>
-        <location filename="../../ui/dialog.cpp" line="1498"/>
+        <location filename="../../ui/dialog.cpp" line="1533"/>
         <source>no camera</source>
         <translation>没有相机</translation>
     </message>
     <message>
-        <location filename="../../ui/dialog.cpp" line="1528"/>
+        <location filename="../../ui/dialog.cpp" line="1563"/>
         <source>stop server first</source>
         <translation>请先停止服务</translation>
     </message>
     <message>
-        <location filename="../../ui/dialog.cpp" line="1555"/>
-        <location filename="../../ui/dialog.cpp" line="1600"/>
+        <location filename="../../ui/dialog.cpp" line="1590"/>
+        <location filename="../../ui/dialog.cpp" line="1635"/>
         <source>app refresh failed</source>
         <translation>应用列表刷新失败</translation>
     </message>
     <message>
-        <location filename="../../ui/dialog.cpp" line="1586"/>
+        <location filename="../../ui/dialog.cpp" line="1621"/>
         <source>apps refreshed</source>
         <translation>应用列表已刷新</translation>
     </message>
     <message>
-        <location filename="../../ui/dialog.cpp" line="1586"/>
+        <location filename="../../ui/dialog.cpp" line="1621"/>
         <source>no launchable app</source>
         <translation>没有可启动的应用</translation>
     </message>

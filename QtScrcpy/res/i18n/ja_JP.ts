@@ -44,308 +44,313 @@
         <translation>ここに隠れています！</translation>
     </message>
     <message>
-        <location filename="../../ui/dialog.cpp" line="1645"/>
+        <location filename="../../ui/dialog.cpp" line="1680"/>
         <source>Target device:</source>
         <translation>対象デバイス：</translation>
     </message>
     <message>
-        <location filename="../../ui/dialog.cpp" line="1647"/>
+        <location filename="../../ui/dialog.cpp" line="1682"/>
         <source>Install and uninstall operate on this device.</source>
         <translation>インストールとアンインストールはこのデバイスに対して行われます。</translation>
     </message>
     <message>
-        <location filename="../../ui/dialog.cpp" line="1652"/>
+        <location filename="../../ui/dialog.cpp" line="1687"/>
         <source>Batch install (APK)</source>
         <translation>一括インストール (APK)</translation>
     </message>
     <message>
-        <location filename="../../ui/dialog.cpp" line="1654"/>
+        <location filename="../../ui/dialog.cpp" line="1689"/>
         <source>Checked APKs are force-installed (adb install -r). If the overwrite is rejected because of a signature conflict (debug vs. release), the old app is uninstalled and the APK reinstalled automatically.</source>
         <translation>チェックした APK は adb install -r で強制上書きインストールします。署名の不一致（debug 版と正式版の上書き）で拒否された場合は、旧バージョンをアンインストールして再インストールします。</translation>
     </message>
     <message>
-        <location filename="../../ui/dialog.cpp" line="1666"/>
+        <location filename="../../ui/dialog.cpp" line="1701"/>
         <source>Add APK...</source>
         <translation>APK を追加...</translation>
     </message>
     <message>
-        <location filename="../../ui/dialog.cpp" line="1667"/>
+        <location filename="../../ui/dialog.cpp" line="1702"/>
         <source>Clear</source>
         <translation>クリア</translation>
     </message>
     <message>
-        <location filename="../../ui/dialog.cpp" line="1668"/>
+        <location filename="../../ui/dialog.cpp" line="1703"/>
         <source>Install (0)</source>
         <translation>インストール (0)</translation>
     </message>
     <message>
-        <location filename="../../ui/dialog.cpp" line="1677"/>
+        <location filename="../../ui/dialog.cpp" line="1712"/>
         <source>Uninstall apps</source>
         <translation>アプリのアンインストール</translation>
     </message>
     <message>
-        <location filename="../../ui/dialog.cpp" line="1680"/>
+        <location filename="../../ui/dialog.cpp" line="1715"/>
         <source>User:</source>
         <translation>ユーザー:</translation>
     </message>
     <message>
-        <location filename="../../ui/dialog.cpp" line="1682"/>
+        <location filename="../../ui/dialog.cpp" line="1717"/>
         <source>Android user the apps are uninstalled from.</source>
         <translation>選択したアプリをアンインストールする Android ユーザー。</translation>
     </message>
     <message>
-        <location filename="../../ui/dialog.cpp" line="1684"/>
+        <location filename="../../ui/dialog.cpp" line="1719"/>
         <source>Refresh</source>
         <translation>更新</translation>
     </message>
     <message>
-        <location filename="../../ui/dialog.cpp" line="1693"/>
+        <location filename="../../ui/dialog.cpp" line="1725"/>
+        <source>Search package...</source>
+        <translation>パッケージを検索…</translation>
+    </message>
+    <message>
+        <location filename="../../ui/dialog.cpp" line="1735"/>
         <source>Select all</source>
         <translation>すべて選択</translation>
     </message>
     <message>
-        <location filename="../../ui/dialog.cpp" line="1694"/>
+        <location filename="../../ui/dialog.cpp" line="1736"/>
         <source>Uninstall (0)</source>
         <translation>アンインストール (0)</translation>
     </message>
     <message>
-        <location filename="../../ui/dialog.cpp" line="1708"/>
-        <location filename="../../ui/dialog.cpp" line="1732"/>
+        <location filename="../../ui/dialog.cpp" line="1750"/>
+        <location filename="../../ui/dialog.cpp" line="1774"/>
         <source>Ready</source>
         <translation>準備完了</translation>
     </message>
     <message>
-        <location filename="../../ui/dialog.cpp" line="1715"/>
+        <location filename="../../ui/dialog.cpp" line="1757"/>
         <source>Operation log</source>
         <translation>操作ログ</translation>
     </message>
     <message>
-        <location filename="../../ui/dialog.cpp" line="1719"/>
+        <location filename="../../ui/dialog.cpp" line="1761"/>
         <source>Select APK files</source>
         <translation>APK ファイルを選択</translation>
     </message>
     <message>
-        <location filename="../../ui/dialog.cpp" line="1720"/>
+        <location filename="../../ui/dialog.cpp" line="1762"/>
         <source>Android packages (*.apk)</source>
         <translation>Android パッケージ (*.apk)</translation>
     </message>
     <message>
-        <location filename="../../ui/dialog.cpp" line="1848"/>
+        <location filename="../../ui/dialog.cpp" line="1875"/>
         <source>Install (%1)</source>
         <translation>インストール (%1)</translation>
     </message>
     <message>
-        <location filename="../../ui/dialog.cpp" line="1852"/>
+        <location filename="../../ui/dialog.cpp" line="1879"/>
         <source>Uninstall (%1)</source>
         <translation>アンインストール (%1)</translation>
     </message>
     <message>
-        <location filename="../../ui/dialog.cpp" line="1998"/>
-        <location filename="../../ui/dialog.cpp" line="2300"/>
-        <location filename="../../ui/dialog.cpp" line="2420"/>
+        <location filename="../../ui/dialog.cpp" line="2025"/>
+        <location filename="../../ui/dialog.cpp" line="2327"/>
+        <location filename="../../ui/dialog.cpp" line="2483"/>
         <source>No device selected</source>
         <translation>デバイスが選択されていません</translation>
     </message>
     <message>
-        <location filename="../../ui/dialog.cpp" line="2021"/>
+        <location filename="../../ui/dialog.cpp" line="2048"/>
         <source>Installing %1 APK(s)...</source>
         <translation>%1 個の APK をインストール中...</translation>
     </message>
     <message>
-        <location filename="../../ui/dialog.cpp" line="2028"/>
+        <location filename="../../ui/dialog.cpp" line="2055"/>
         <source>Install finished: %1 succeeded, %2 failed</source>
         <translation>インストール完了: 成功 %1 件、失敗 %2 件</translation>
     </message>
     <message>
-        <location filename="../../ui/dialog.cpp" line="2037"/>
+        <location filename="../../ui/dialog.cpp" line="2064"/>
         <source>installing...</source>
         <translation>インストール中...</translation>
     </message>
     <message>
-        <location filename="../../ui/dialog.cpp" line="2048"/>
-        <location filename="../../ui/dialog.cpp" line="2159"/>
-        <location filename="../../ui/dialog.cpp" line="2227"/>
-        <location filename="../../ui/dialog.cpp" line="2470"/>
+        <location filename="../../ui/dialog.cpp" line="2075"/>
+        <location filename="../../ui/dialog.cpp" line="2186"/>
+        <location filename="../../ui/dialog.cpp" line="2254"/>
+        <location filename="../../ui/dialog.cpp" line="2533"/>
         <source>failed: adb not found</source>
         <translation>失敗: adb が見つかりません</translation>
     </message>
     <message>
-        <location filename="../../ui/dialog.cpp" line="2094"/>
-        <location filename="../../ui/dialog.cpp" line="2248"/>
+        <location filename="../../ui/dialog.cpp" line="2121"/>
+        <location filename="../../ui/dialog.cpp" line="2275"/>
         <source>installed</source>
         <translation>インストール済み</translation>
     </message>
     <message>
-        <location filename="../../ui/dialog.cpp" line="2106"/>
+        <location filename="../../ui/dialog.cpp" line="2133"/>
         <source>Signature conflict: uninstalling %1 and installing again</source>
         <translation>署名の不一致: %1 をアンインストールして再インストール</translation>
     </message>
     <message>
-        <location filename="../../ui/dialog.cpp" line="2107"/>
+        <location filename="../../ui/dialog.cpp" line="2134"/>
         <source>signature conflict, reinstalling...</source>
         <translation>署名の不一致、再インストール中...</translation>
     </message>
     <message>
-        <location filename="../../ui/dialog.cpp" line="2122"/>
+        <location filename="../../ui/dialog.cpp" line="2149"/>
         <source>retrying with -t -d...</source>
         <translation>-t -d で再試行中...</translation>
     </message>
     <message>
-        <location filename="../../ui/dialog.cpp" line="2127"/>
+        <location filename="../../ui/dialog.cpp" line="2154"/>
         <source>retrying with -d...</source>
         <translation>-d で再試行中...</translation>
     </message>
     <message>
-        <location filename="../../ui/dialog.cpp" line="2132"/>
+        <location filename="../../ui/dialog.cpp" line="2159"/>
         <source>retrying with -t...</source>
         <translation>-t で再試行中...</translation>
     </message>
     <message>
-        <location filename="../../ui/dialog.cpp" line="2141"/>
-        <location filename="../../ui/dialog.cpp" line="2202"/>
-        <location filename="../../ui/dialog.cpp" line="2251"/>
-        <location filename="../../ui/dialog.cpp" line="2516"/>
+        <location filename="../../ui/dialog.cpp" line="2168"/>
+        <location filename="../../ui/dialog.cpp" line="2229"/>
+        <location filename="../../ui/dialog.cpp" line="2278"/>
+        <location filename="../../ui/dialog.cpp" line="2579"/>
         <source>failed: %1</source>
         <translation>失敗: %1</translation>
     </message>
     <message>
-        <location filename="../../ui/dialog.cpp" line="2142"/>
+        <location filename="../../ui/dialog.cpp" line="2169"/>
         <source>Install failed: %1 - %2</source>
         <translation>インストール失敗: %1 - %2</translation>
     </message>
     <message>
-        <location filename="../../ui/dialog.cpp" line="2186"/>
+        <location filename="../../ui/dialog.cpp" line="2213"/>
         <source>reinstalling...</source>
         <translation>再インストール中...</translation>
     </message>
     <message>
-        <location filename="../../ui/dialog.cpp" line="2187"/>
+        <location filename="../../ui/dialog.cpp" line="2214"/>
         <source>Reinstalling %1</source>
         <translation>%1 を再インストール中</translation>
     </message>
     <message>
-        <location filename="../../ui/dialog.cpp" line="2203"/>
+        <location filename="../../ui/dialog.cpp" line="2230"/>
         <source>Install failed: could not uninstall %1: %2</source>
         <translation>インストール失敗: %1 をアンインストールできません: %2</translation>
     </message>
     <message>
-        <location filename="../../ui/dialog.cpp" line="2212"/>
-        <location filename="../../ui/dialog.cpp" line="2261"/>
-        <location filename="../../ui/dialog.cpp" line="2530"/>
+        <location filename="../../ui/dialog.cpp" line="2239"/>
+        <location filename="../../ui/dialog.cpp" line="2288"/>
+        <location filename="../../ui/dialog.cpp" line="2593"/>
         <source>failed: cannot run adb</source>
         <translation>失敗: adb を実行できません</translation>
     </message>
     <message>
-        <location filename="../../ui/dialog.cpp" line="2305"/>
-        <location filename="../../ui/dialog.cpp" line="3121"/>
-        <location filename="../../ui/dialog.cpp" line="3188"/>
+        <location filename="../../ui/dialog.cpp" line="2332"/>
+        <location filename="../../ui/dialog.cpp" line="3185"/>
+        <location filename="../../ui/dialog.cpp" line="3252"/>
         <source>adb not found</source>
         <translation>adb が見つかりません</translation>
     </message>
     <message>
-        <location filename="../../ui/dialog.cpp" line="2311"/>
+        <location filename="../../ui/dialog.cpp" line="2338"/>
         <source>Refreshing app list...</source>
         <translation>アプリ一覧を更新中...</translation>
     </message>
     <message>
-        <location filename="../../ui/dialog.cpp" line="2327"/>
+        <location filename="../../ui/dialog.cpp" line="2354"/>
         <source> (current)</source>
         <translation>（現在）</translation>
     </message>
     <message>
-        <location filename="../../ui/dialog.cpp" line="2364"/>
+        <location filename="../../ui/dialog.cpp" line="2391"/>
         <source>Failed to list device apps</source>
         <translation>デバイスのアプリ一覧の取得に失敗しました</translation>
     </message>
     <message>
-        <location filename="../../ui/dialog.cpp" line="2378"/>
+        <location filename="../../ui/dialog.cpp" line="2405"/>
         <source>Loaded %1 app(s) for user %2</source>
         <translation>ユーザー %2 のアプリを %1 件読み込みました</translation>
     </message>
     <message>
-        <location filename="../../ui/dialog.cpp" line="2443"/>
+        <location filename="../../ui/dialog.cpp" line="2506"/>
         <source>Uninstalling %1 app(s)...</source>
         <translation>%1 個のアプリをアンインストール中...</translation>
     </message>
     <message>
-        <location filename="../../ui/dialog.cpp" line="2450"/>
+        <location filename="../../ui/dialog.cpp" line="2513"/>
         <source>Uninstall finished: %1 succeeded, %2 failed</source>
         <translation>アンインストール完了: 成功 %1 件、失敗 %2 件</translation>
     </message>
     <message>
-        <location filename="../../ui/dialog.cpp" line="2458"/>
+        <location filename="../../ui/dialog.cpp" line="2521"/>
         <source>uninstalling...</source>
         <translation>アンインストール中...</translation>
     </message>
     <message>
-        <location filename="../../ui/dialog.cpp" line="2500"/>
+        <location filename="../../ui/dialog.cpp" line="2563"/>
         <source>uninstalled</source>
         <translation>アンインストール済み</translation>
     </message>
     <message>
-        <location filename="../../ui/dialog.cpp" line="2508"/>
+        <location filename="../../ui/dialog.cpp" line="2571"/>
         <source>  retry uninstall without --user: %1</source>
         <translation>  --user なしでアンインストール再試行: %1</translation>
     </message>
     <message>
-        <location filename="../../ui/dialog.cpp" line="2517"/>
+        <location filename="../../ui/dialog.cpp" line="2580"/>
         <source>Uninstall failed: %1 - %2</source>
         <translation>アンインストール失敗: %1 - %2</translation>
     </message>
     <message>
-        <location filename="../../ui/dialog.cpp" line="2783"/>
+        <location filename="../../ui/dialog.cpp" line="2846"/>
         <source>select path</source>
         <translation>パスを選択</translation>
     </message>
     <message>
-        <location filename="../../ui/dialog.cpp" line="2995"/>
+        <location filename="../../ui/dialog.cpp" line="3059"/>
         <source>Hit Refresh to list device apps</source>
         <translation>「更新」を押してデバイスのアプリ一覧を取得してください</translation>
     </message>
     <message>
-        <location filename="../../ui/dialog.cpp" line="3059"/>
-        <location filename="../../ui/dialog.cpp" line="3089"/>
+        <location filename="../../ui/dialog.cpp" line="3123"/>
+        <location filename="../../ui/dialog.cpp" line="3153"/>
         <source>adb server: checking</source>
         <translation>adb サーバー: 確認中</translation>
     </message>
     <message>
-        <location filename="../../ui/dialog.cpp" line="3076"/>
+        <location filename="../../ui/dialog.cpp" line="3140"/>
         <source>adb server: running</source>
         <translation>adb サーバー: 実行中</translation>
     </message>
     <message>
-        <location filename="../../ui/dialog.cpp" line="3080"/>
+        <location filename="../../ui/dialog.cpp" line="3144"/>
         <source>adb server: hung</source>
         <translation>adb サーバー: 応答なし</translation>
     </message>
     <message>
-        <location filename="../../ui/dialog.cpp" line="3084"/>
+        <location filename="../../ui/dialog.cpp" line="3148"/>
         <source>adb server: not running</source>
         <translation>adb サーバー: 停止</translation>
     </message>
     <message>
-        <location filename="../../ui/dialog.cpp" line="3145"/>
+        <location filename="../../ui/dialog.cpp" line="3209"/>
         <source>server not responding</source>
         <translation>サーバー応答なし</translation>
     </message>
     <message>
-        <location filename="../../ui/dialog.cpp" line="3150"/>
+        <location filename="../../ui/dialog.cpp" line="3214"/>
         <source>cannot connect to daemon</source>
         <translation>adb デーモンに接続できません</translation>
     </message>
     <message>
-        <location filename="../../ui/dialog.cpp" line="3154"/>
+        <location filename="../../ui/dialog.cpp" line="3218"/>
         <source>No route to host</source>
         <translation>ホストに到達できません</translation>
     </message>
     <message>
-        <location filename="../../ui/dialog.cpp" line="3177"/>
+        <location filename="../../ui/dialog.cpp" line="3241"/>
         <source>wireless devices lost</source>
         <translation>ワイヤレス機器が全て切断</translation>
     </message>
     <message>
-        <location filename="../../ui/dialog.cpp" line="3373"/>
-        <location filename="../../ui/dialog.cpp" line="3416"/>
+        <location filename="../../ui/dialog.cpp" line="3437"/>
+        <location filename="../../ui/dialog.cpp" line="3480"/>
         <source>Clear History</source>
         <translation>履歴を消去</translation>
     </message>
@@ -361,13 +366,13 @@
     </message>
     <message>
         <location filename="../../ui/dialog.cpp" line="419"/>
-        <location filename="../../ui/dialog.cpp" line="1485"/>
+        <location filename="../../ui/dialog.cpp" line="1520"/>
         <source>back</source>
         <translation>背面</translation>
     </message>
     <message>
         <location filename="../../ui/dialog.cpp" line="420"/>
-        <location filename="../../ui/dialog.cpp" line="1486"/>
+        <location filename="../../ui/dialog.cpp" line="1521"/>
         <source>front</source>
         <translation>前面</translation>
     </message>
@@ -447,88 +452,88 @@
         <translation>アプリを起動</translation>
     </message>
     <message>
-        <location filename="../../ui/dialog.cpp" line="1241"/>
+        <location filename="../../ui/dialog.cpp" line="1276"/>
         <source>Disconnect this device</source>
         <translation>このデバイスの接続を切断</translation>
     </message>
     <message>
-        <location filename="../../ui/dialog.cpp" line="1383"/>
+        <location filename="../../ui/dialog.cpp" line="1418"/>
         <source>invalid display ID</source>
         <translation>無効なディスプレイ ID</translation>
     </message>
     <message>
-        <location filename="../../ui/dialog.cpp" line="1409"/>
+        <location filename="../../ui/dialog.cpp" line="1444"/>
         <source>flex display requires video, a new virtual display, and no crop</source>
         <translation>フレックスディスプレイには、動画、新しい仮想ディスプレイ、切り抜きなしが必要です</translation>
     </message>
     <message>
-        <location filename="../../ui/dialog.cpp" line="1429"/>
+        <location filename="../../ui/dialog.cpp" line="1464"/>
         <source>camera preview requires Android 12 or later</source>
         <translation>カメラプレビューには Android 12 以降が必要です</translation>
     </message>
     <message>
-        <location filename="../../ui/dialog.cpp" line="1430"/>
+        <location filename="../../ui/dialog.cpp" line="1465"/>
         <source>virtual display requires Android 10 or later</source>
         <translation>仮想ディスプレイには Android 10 以降が必要です</translation>
     </message>
     <message>
-        <location filename="../../ui/dialog.cpp" line="1436"/>
+        <location filename="../../ui/dialog.cpp" line="1471"/>
         <source>could not verify Android version for camera preview</source>
         <translation>カメラプレビューの Android バージョンを確認できませんでした</translation>
     </message>
     <message>
-        <location filename="../../ui/dialog.cpp" line="1447"/>
-        <location filename="../../ui/dialog.cpp" line="1524"/>
+        <location filename="../../ui/dialog.cpp" line="1482"/>
+        <location filename="../../ui/dialog.cpp" line="1559"/>
         <source>no device</source>
         <translation>デバイスがありません</translation>
     </message>
     <message>
-        <location filename="../../ui/dialog.cpp" line="1451"/>
+        <location filename="../../ui/dialog.cpp" line="1486"/>
         <source>stop preview first</source>
         <translation>先にプレビューを停止してください</translation>
     </message>
     <message>
         <location filename="../../ui/dialog.cpp" line="580"/>
-        <location filename="../../ui/dialog.cpp" line="1470"/>
-        <location filename="../../ui/dialog.cpp" line="1511"/>
-        <location filename="../../ui/dialog.cpp" line="1536"/>
+        <location filename="../../ui/dialog.cpp" line="1505"/>
+        <location filename="../../ui/dialog.cpp" line="1546"/>
+        <location filename="../../ui/dialog.cpp" line="1571"/>
         <source>refresh</source>
         <translation>更新</translation>
     </message>
     <message>
-        <location filename="../../ui/dialog.cpp" line="1474"/>
-        <location filename="../../ui/dialog.cpp" line="1513"/>
+        <location filename="../../ui/dialog.cpp" line="1509"/>
+        <location filename="../../ui/dialog.cpp" line="1548"/>
         <source>camera refresh failed</source>
         <translation>カメラの更新に失敗しました</translation>
     </message>
     <message>
-        <location filename="../../ui/dialog.cpp" line="1498"/>
+        <location filename="../../ui/dialog.cpp" line="1533"/>
         <source>camera refreshed</source>
         <translation>カメラを更新しました</translation>
     </message>
     <message>
-        <location filename="../../ui/dialog.cpp" line="1498"/>
+        <location filename="../../ui/dialog.cpp" line="1533"/>
         <source>no camera</source>
         <translation>カメラがありません</translation>
     </message>
     <message>
-        <location filename="../../ui/dialog.cpp" line="1528"/>
+        <location filename="../../ui/dialog.cpp" line="1563"/>
         <source>stop server first</source>
         <translation>先にサーバーを停止してください</translation>
     </message>
     <message>
-        <location filename="../../ui/dialog.cpp" line="1555"/>
-        <location filename="../../ui/dialog.cpp" line="1600"/>
+        <location filename="../../ui/dialog.cpp" line="1590"/>
+        <location filename="../../ui/dialog.cpp" line="1635"/>
         <source>app refresh failed</source>
         <translation>アプリ一覧の更新に失敗しました</translation>
     </message>
     <message>
-        <location filename="../../ui/dialog.cpp" line="1586"/>
+        <location filename="../../ui/dialog.cpp" line="1621"/>
         <source>apps refreshed</source>
         <translation>アプリ一覧を更新しました</translation>
     </message>
     <message>
-        <location filename="../../ui/dialog.cpp" line="1586"/>
+        <location filename="../../ui/dialog.cpp" line="1621"/>
         <source>no launchable app</source>
         <translation>起動可能なアプリはありません</translation>
     </message>
