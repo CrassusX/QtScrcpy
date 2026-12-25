@@ -983,24 +983,48 @@ void Dialog::appendDeviceItem(const QString &serial)
 
 void Dialog::updateDeviceList(const QStringList &devices)
 {
-    ui->serialBox->clear();
-    ui->connectedPhoneList->clear();
-    m_hoverCloseRow = -1;
-    if (m_deviceDelegate) {
-        m_deviceDelegate->setHoverRow(-1);
+    const QString previousSerial = ui->serialBox->currentText().trimmed();
+    const bool pinDevice = (m_appManageBusy || m_refreshingDeviceApps) && !m_appManageSerial.isEmpty();
+    const QString preferredSerial = pinDevice ? m_appManageSerial : previousSerial;
+
+    {
+        const QSignalBlocker blocker(ui->serialBox);
+        ui->serialBox->clear();
+        ui->connectedPhoneList->clear();
+        m_hoverCloseRow = -1;
+        if (m_deviceDelegate) {
+            m_deviceDelegate->setHoverRow(-1);
+        }
+
+        const QStringList history = Config::getInstance().getDeviceHistory();
+        for (const QString &serial : devices) {
+            ui->serialBox->addItem(serial);
+            appendDeviceItem(serial);
+
+            // 成功连上的设备都算历史记录，下次启动会自动重连。
+            // 已在历史里的不重复写盘（自动刷新每 5 秒一次，避免无谓的 sync）
+            // 被用户主动断开（抑制中）的不写回，否则它会在下一轮刷新里复活
+            if (!history.contains(serial) && !m_reconnectSuppressed.contains(serial)) {
+                Config::getInstance().saveDeviceHistory(serial);
+            }
+        }
+
+        int restoreIndex = preferredSerial.isEmpty() ? -1 : ui->serialBox->findText(preferredSerial);
+        if (restoreIndex < 0 && pinDevice) {
+            ui->serialBox->addItem(preferredSerial);
+            appendDeviceItem(preferredSerial);
+            restoreIndex = ui->serialBox->count() - 1;
+        }
+        if (restoreIndex < 0 && ui->serialBox->count() > 0) {
+            restoreIndex = 0;
+        }
+        ui->serialBox->setCurrentIndex(restoreIndex);
     }
 
-    const QStringList history = Config::getInstance().getDeviceHistory();
-    for (const QString &serial : devices) {
-        ui->serialBox->addItem(serial);
-        appendDeviceItem(serial);
-
-        // 成功连上的设备都算历史记录，下次启动会自动重连。
-        // 已在历史里的不重复写盘（自动刷新每 5 秒一次，避免无谓的 sync）
-        // 被用户主动断开（抑制中）的不写回，否则它会在下一轮刷新里复活
-        if (!history.contains(serial) && !m_reconnectSuppressed.contains(serial)) {
-            Config::getInstance().saveDeviceHistory(serial);
-        }
+    // 列表重建时保住原来选中的设备，只有它真的不在了才回退到第一台
+    const QString currentSerial = ui->serialBox->currentText().trimmed();
+    if (currentSerial != previousSerial) {
+        on_serialBox_currentIndexChanged(currentSerial);
     }
 
     // 自动重连期间每轮刷新都会重算列表，重连成功的地址从队列里剔除
@@ -1020,7 +1044,8 @@ void Dialog::syncAppTargetDeviceBox()
         return;
     }
     m_userBoxUpdating = true;
-    const QString current = ui->serialBox->currentText().trimmed();
+    const bool pinDevice = (m_appManageBusy || m_refreshingDeviceApps) && !m_appManageSerial.isEmpty();
+    const QString current = pinDevice ? m_appManageSerial : ui->serialBox->currentText().trimmed();
     QStringList items;
     for (int i = 0; i < ui->serialBox->count(); ++i) {
         const QString s = ui->serialBox->itemText(i).trimmed();
@@ -1784,13 +1809,21 @@ void Dialog::initAppManageUi(QWidget *parent)
         if (serial.isEmpty() || m_userBoxUpdating) {
             return;
         }
+        // 批量安装/卸载或刷新应用列表期间，目标设备锁定为正在操作的那台
+        if ((m_appManageBusy || m_refreshingDeviceApps) && !m_appManageSerial.isEmpty()) {
+            if (serial != m_appManageSerial) {
+                syncAppTargetDeviceBox();
+            }
+            return;
+        }
         if (ui->serialBox->currentText().trimmed() != serial) {
             ui->serialBox->setCurrentText(serial);
         }
     });
     // serialBox 变化（刷新设备列表/换设备）时把本页下拉框镜像成同一份设备清单
-    connect(ui->serialBox, &QComboBox::currentTextChanged, this, [this](const QString &) {
+    connect(ui->serialBox, &QComboBox::currentTextChanged, this, [this](const QString &text) {
         syncAppTargetDeviceBox();
+        on_serialBox_currentIndexChanged(text);
     });
 
     connect(m_selectAllAppsBtn, &QPushButton::clicked, this, [this]() {
@@ -3043,6 +3076,20 @@ void Dialog::on_useSingleModeCheck_clicked()
 
 void Dialog::on_serialBox_currentIndexChanged(const QString &arg1)
 {
+    const QString serial = arg1.trimmed();
+    // 批量安装/卸载或刷新应用列表期间，设备选择锁定为正在操作的那台，
+    // 防止操作中途换设备导致命令发错设备或应用列表被清空
+    if ((m_appManageBusy || m_refreshingDeviceApps) && !m_appManageSerial.isEmpty()
+        && serial != m_appManageSerial) {
+        const QSignalBlocker blocker(ui->serialBox);
+        const int idx = ui->serialBox->findText(m_appManageSerial);
+        if (idx >= 0) {
+            ui->serialBox->setCurrentIndex(idx);
+        }
+        ui->userNameEdt->setText(Config::getInstance().getNickName(m_appManageSerial));
+        return;
+    }
+
     ui->userNameEdt->setText(Config::getInstance().getNickName(arg1));
 
     // 设备应用列表/用户下拉框属于之前选中的设备，切设备后作废，避免误卸载到别的设备
