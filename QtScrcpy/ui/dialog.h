@@ -237,6 +237,7 @@ private:
     QPlainTextEdit *m_appManageLog = nullptr;
     bool m_appManageBusy = false;
     QString m_appManageSerial;                 // serial bound to the current batch operation
+    QString m_lastSelectedSerial;              // last device chosen by the user, restored across device refreshes
     bool m_refreshingDeviceApps = false;
     bool m_userBoxUpdating = false;
     // batch install queue: one APK file at a time

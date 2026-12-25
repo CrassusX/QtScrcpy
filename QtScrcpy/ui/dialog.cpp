@@ -985,7 +985,15 @@ void Dialog::updateDeviceList(const QStringList &devices)
 {
     const QString previousSerial = ui->serialBox->currentText().trimmed();
     const bool pinDevice = (m_appManageBusy || m_refreshingDeviceApps) && !m_appManageSerial.isEmpty();
-    const QString preferredSerial = pinDevice ? m_appManageSerial : previousSerial;
+    QString preferredSerial = pinDevice ? m_appManageSerial
+                                        : (!m_lastSelectedSerial.isEmpty() ? m_lastSelectedSerial : previousSerial);
+    if (!preferredSerial.isEmpty() && !devices.contains(preferredSerial)) {
+        if (devices.contains(previousSerial)) {
+            preferredSerial = previousSerial;
+        } else if (devices.contains(m_appManageSerial)) {
+            preferredSerial = m_appManageSerial;
+        }
+    }
 
     {
         const QSignalBlocker blocker(ui->serialBox);
@@ -1023,6 +1031,9 @@ void Dialog::updateDeviceList(const QStringList &devices)
 
     // 列表重建时保住原来选中的设备，只有它真的不在了才回退到第一台
     const QString currentSerial = ui->serialBox->currentText().trimmed();
+    if (!currentSerial.isEmpty()) {
+        m_lastSelectedSerial = currentSerial;
+    }
     if (currentSerial != previousSerial) {
         on_serialBox_currentIndexChanged(currentSerial);
     }
@@ -1045,13 +1056,17 @@ void Dialog::syncAppTargetDeviceBox()
     }
     m_userBoxUpdating = true;
     const bool pinDevice = (m_appManageBusy || m_refreshingDeviceApps) && !m_appManageSerial.isEmpty();
-    const QString current = pinDevice ? m_appManageSerial : ui->serialBox->currentText().trimmed();
+    QString current = pinDevice ? m_appManageSerial : ui->serialBox->currentText().trimmed();
     QStringList items;
     for (int i = 0; i < ui->serialBox->count(); ++i) {
         const QString s = ui->serialBox->itemText(i).trimmed();
         if (!s.isEmpty()) {
             items << s;
         }
+    }
+    if (!pinDevice && (current.isEmpty() || !items.contains(current))
+        && !m_lastSelectedSerial.isEmpty() && items.contains(m_lastSelectedSerial)) {
+        current = m_lastSelectedSerial;
     }
     QStringList targetItems;
     for (int i = 0; i < m_appTargetDeviceBox->count(); ++i) {
@@ -1816,6 +1831,7 @@ void Dialog::initAppManageUi(QWidget *parent)
             }
             return;
         }
+        m_lastSelectedSerial = serial;
         if (ui->serialBox->currentText().trimmed() != serial) {
             ui->serialBox->setCurrentText(serial);
         }
@@ -1824,6 +1840,9 @@ void Dialog::initAppManageUi(QWidget *parent)
     connect(ui->serialBox, &QComboBox::currentTextChanged, this, [this](const QString &text) {
         syncAppTargetDeviceBox();
         on_serialBox_currentIndexChanged(text);
+        if (!(m_appManageBusy || m_refreshingDeviceApps) && !text.trimmed().isEmpty()) {
+            m_lastSelectedSerial = text.trimmed();
+        }
     });
 
     connect(m_selectAllAppsBtn, &QPushButton::clicked, this, [this]() {
@@ -2071,6 +2090,7 @@ void Dialog::startBatchInstall()
     }
 
     m_appManageSerial = serial;
+    m_lastSelectedSerial = serial;
     m_installDone = 0;
     m_installOk = 0;
     m_installFail = 0;
@@ -2367,6 +2387,7 @@ void Dialog::refreshDeviceApps()
     }
 
     m_appManageSerial = serial;
+    m_lastSelectedSerial = serial;
     m_refreshingDeviceApps = true;
     m_appManageStatus->setText(tr("Refreshing app list..."));
 
@@ -2529,6 +2550,7 @@ void Dialog::startBatchUninstall()
     }
 
     m_appManageSerial = serial;
+    m_lastSelectedSerial = serial;
     m_uninstallDone = 0;
     m_uninstallOk = 0;
     m_uninstallFail = 0;
